@@ -127,17 +127,8 @@
   <section class="step" id="s-kurs">
     <span class="kicker">Schritt 3 · Kursvergleich</span>
     <h2>Dein Ergebnis für den Kurs</h2>
-    <p>Zeig diesen QR-Code deiner Lehrkraft. Sie scannt ihn mit der Kamera – so erscheint dein Ergebnis <strong>ohne Namen</strong> im Kursdiagramm am Beamer.</p>
-    <div class="card">
-      <div class="qr-box">
-        <div id="qr"></div>
-        <div style="flex:1;min-width:220px">
-          <p class="small" style="margin-bottom:6px">Im Code stehen nur deine Zeiten und deine Vorhersage – sonst nichts.</p>
-          <p class="small" style="margin-bottom:6px">Falls das Scannen nicht klappt, kann deine Lehrkraft diesen Code eintippen:</p>
-          <div class="code" id="code"></div>
-        </div>
-      </div>
-    </div>
+    <p>Vorne wird gezählt. Zeig bei jeder Frage deine Stimmkarte und halte dein Tablet hoch.</p>
+    <div id="karten"></div>
     <div class="actions">
       <button class="btn secondary" data-prev>Zurück</button>
       <button class="btn big" data-next>Weiter: Was sagt die Forschung?</button>
@@ -206,7 +197,7 @@
 </main>
 
 <script src="assets/lab.js"></script>
-<script src="assets/qrcode.js"></script>
+<script src="assets/stimmkarte.js"></script>
 <script src="assets/szenen-ds02.js"></script>
 <script>
 (function () {
@@ -222,7 +213,7 @@
 
   var steps = Lab.Steps({ onShow: function (id) {
     if (id === "s-ergebnis") renderResult();
-    if (id === "s-kurs") renderQR();
+    if (id === "s-kurs") renderKarten();
     if (id === "s-mitnehmen") $("#note").value = Lab.load("ds02-note", "");
   } });
 
@@ -365,16 +356,13 @@
     $("#pred-compare").innerHTML = "<h3>Vorhersage und Beobachtung</h3><p>Du hast <strong>" + state.pred + " s</strong> vorhergesagt; mit Flackern hast du im Durchschnitt <strong>" + Lab.sec(fl) + "</strong> gebraucht.</p><p>Deine Vermutung war: " + hypText + ". " + obs + "</p><p class=\"small\">Wichtig: Das ist eine Beobachtung bei einer Person und sieben Bildern. Ob sie allgemein gilt, zeigt erst der Vergleich mit dem Kurs und mit der Forschung.</p>";
   }
 
-  /* Datenformat für die Auswertung: ds02.id.kontrolle.strasse.fruehstueck.park.wohnzimmer.strand.schreibtisch.vorhersage.hypothese (Zeiten in Zehntelsekunden) */
-  function payload() {
-    var h = { mitte: "m", rand: "r", gleich: "g" }[state.hyp] || "x";
-    return ["ds02", state.id].concat(scenes.map(function (s) { return Math.round((state.times[s.id] || 0) * 10); })).concat([state.pred, h]).join(".");
-  }
-  function renderQR() {
-    if (!state.times) return;
-    var p = payload();
-    $("#qr").innerHTML = Lab.qrSVG(Lab.resultURL(p), 230);
-    $("#code").textContent = p;
+  function renderKarten() {
+    if (!state.times) { Lab.stimmkarten($("#karten"), [{ frage: "Was hast du schneller gefunden?", antwort: "" }]); return; }
+    var mi = Lab.mean(vals("mitte")), ra = Lab.mean(vals("rand")), fl = Lab.mean(vals("mitte").concat(vals("rand")));
+    Lab.stimmkarten($("#karten"), [
+      { frage: "Was hast du schneller gefunden?", antwort: Math.abs(mi - ra) < 1 ? "gleich schnell" : mi < ra ? "Mittelpunkt" : "Nebensache" },
+      { frage: "Wie lange hast du mit Flackern im Durchschnitt gesucht?", antwort: fl < 10 ? "unter 10 Sekunden" : fl <= 20 ? "10 bis 20 Sekunden" : "über 20 Sekunden" }
+    ]);
   }
 
   /* ---------- Denkwerkzeug ---------- */

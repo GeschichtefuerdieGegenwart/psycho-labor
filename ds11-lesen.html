@@ -1748,6 +1748,48 @@ window.EINHEIT = (function () {
     fuchs: "<p><b>Darstellen:</b> Ein hungriger Fuchs sieht reife Trauben hoch an einer Rebe. Er springt immer wieder danach, erreicht sie aber nicht. Schließlich gibt er auf und sagt im Weggehen, die Trauben seien ihm ohnehin zu sauer.</p><p><b>Theorien:</b> Nach dem Erwartungs-Wert-Modell von Eccles und Wigfield hängt Motivation davon ab, ob jemand erwartet, ein Ziel zu erreichen, und welchen Wert es für ihn hat; vereinfacht gesagt: Ist einer der beiden Faktoren fast null, bleibt die Motivation klein. Die Attributionstheorie fragt, wie Menschen sich ein Ergebnis erklären. Viele erklären einen Misserfolg so, dass ihr Selbstwert geschützt bleibt.</p><p><b>Anwenden:</b> Am Anfang ist der Wert hoch – der Fuchs ist hungrig –, und er erwartet, die Trauben zu erreichen. Er springt immer wieder (Ausdauer, Intensität). Mit jedem Fehlsprung sinkt seine Erfolgserwartung, bis er aufgibt. Mit dem Satz »zu sauer« senkt er nachträglich auch den Wert des Ziels: Nicht er ist gescheitert, das Ziel war nichts wert. So schützt er seinen Selbstwert. Ob ein anderer Weg zum Ziel führt – eine Kiste, ein niedrigerer Ast –, prüft er nicht.</p><p><b>Botschaft und Urteil:</b> Die Fabel sagt: Was man nicht erreicht, redet man sich schlecht. Das ist gut beobachtet. Loslassen kann aber klug sein: Wer sich von wirklich unerreichbaren Zielen löst, berichtet oft über mehr Wohlbefinden (Wrosch u. a. 2003). Ungünstig wird es, wenn das Abwerten verhindert, einen anderen Weg zu suchen. Ich halte die Botschaft deshalb für treffend als Warnung vor Selbsttäuschung – nicht als Urteil über jedes Aufgeben.</p>"
   };
 
+  /* ---------- Über den Rubikon gehen (Fassung 2.4): zwei eigene Sätze, davor das Ob, danach das Wie ----------
+     Freiwillig für den Fortgang (sperrt nichts), damit ein alter Stand offen bleibt. */
+  var UFER = [
+    ["abwägen", "Will ich das?", "Josef steht vor dem Fluss. Was fragt er sich hier? Schreib seine Frage zur Nachhilfe.", "Soll ich … / Schaffe ich … / Lohnt es sich, …"],
+    ["planen", "Wann, wo, wie?", "Josef ist drüben, die Entscheidung ist gefallen. Was fragt er sich jetzt? Schreib seine neue Frage.", "Wann … / Wo … / Wie fange ich …"],
+    ["handeln", "dranbleiben", "Er tut es – auch wenn es zäh wird."],
+    ["bewerten", "Hat es sich gelohnt?", "Er schaut zurück. Was er jetzt denkt, wirkt auf das nächste Abwägen."]
+  ];
+  var gehen = {
+    typ: "eigen",
+    druck: function (c) { var R = c.S.eigen.rubikon; if (!R || !R.t[0] || !R.t[1]) return ""; return "<p><b>Josef am Rubikon.</b> Davor fragt er sich: " + esc(R.t[0]) + " · Danach: " + esc(R.t[1]) + "</p>"; },
+    bauen: function (c) {
+      var S = c.S, R = S.eigen.rubikon || { s: 0, t: ["", ""] };
+      var n = c.el('<div class="k-werkbank"><h3>Führe Josef über den Fluss</h3><div data-bild style="min-width:0;max-width:38rem"></div><p aria-live="polite" data-ort></p><div data-feld></div><div class="k-zeile"><button type="button" class="g-knopf g-knopf--sekundaer" data-geht="-1">Einen Schritt zurück</button><button type="button" class="g-knopf g-knopf--primaer" data-geht="1"></button></div><div data-ende></div></div>');
+      function merken() { S.eigen.rubikon = R; c.sichern(); }
+      function bereit() { c.$('[data-geht="1"]', n).disabled = R.s < 2 && c.worte(R.t[R.s]) < 3; }
+      function malen() {
+        var u = UFER[R.s], xs = [95, 325, 480, 610], x = xs[R.s];
+        c.$("[data-bild]", n).innerHTML = c.bildRahmen('<svg class="k-svg" viewBox="0 0 700 230" role="img" aria-label="Josef geht einen Weg mit vier Stationen: abwägen, dann der Fluss Rubikon, planen, handeln, bewerten. Er steht jetzt bei: ' + u[0] + '."><path class="l-text" d="M20 160 H186 M234 160 H680"/><path class="f-wasser" d="M190 118 C204 140 180 160 192 200 H228 C218 170 242 146 230 118Z"/><text x="210" y="104" text-anchor="middle" class="t-18">Rubikon</text>' +
+          xs.map(function (p, i) { return '<circle cx="' + p + '" cy="160" r="7" class="' + (i === R.s ? "f-oxid" : "f-text") + '"/><text x="' + p + '" y="200" text-anchor="middle" class="' + (i === R.s ? "t-20" : "t-leise t-18") + '">' + UFER[i][0] + "</text>"; }).join("") +
+          '<circle cx="' + x + '" cy="70" r="14" class="f-text"/><path d="M' + x + " 84 V118 M" + (x - 18) + " 98 H" + (x + 18) + " M" + x + " 118 L" + (x - 13) + " 150 M" + x + " 118 L" + (x + 13) + ' 150" class="l-text" style="stroke-width:7;stroke-linecap:round"/></svg>', 640, "Schaubild: Josef am Rubikon");
+        c.$("[data-ort]", n).innerHTML = "<b>" + u[0] + " – " + u[1] + "</b> " + u[2];
+        var f = c.$("[data-feld]", n);
+        f.innerHTML = R.s < 2 ? '<label class="k-feld"><span>Josef fragt sich:</span><textarea rows="2" maxlength="160" placeholder="' + u[3] + '"></textarea></label>' : "";
+        if (R.s < 2) c.$("textarea", f).value = R.t[R.s];
+        c.$('[data-geht="-1"]', n).hidden = R.s === 0;
+        var w = c.$('[data-geht="1"]', n); w.hidden = R.s === 3; w.textContent = ["Über den Rubikon gehen", "Weiter: handeln", "Weiter: bewerten"][R.s] || "";
+        var e = c.$("[data-ende]", n); e.innerHTML = R.s === 3 ? '<div class="k-zwei"><div><h4>Vor dem Fluss</h4><blockquote class="k-dein-text"></blockquote></div><div><h4>Nach dem Fluss</h4><blockquote class="k-dein-text"></blockquote></div></div><p style="margin-top:12px"><b>Vergleiche deine zwei Sätze:</b> Geht es im ersten um das Ob und im zweiten um das Wie?</p>' : "";
+        c.$$("blockquote", e).forEach(function (q, i) { q.textContent = R.t[i]; });
+        bereit();
+      }
+      n.addEventListener("input", function (e) { if (e.target.tagName === "TEXTAREA") { R.t[R.s] = e.target.value; merken(); bereit(); } });
+      n.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-geht]"); if (!b || b.disabled) return;
+        R.s = Math.max(0, Math.min(3, R.s + +b.getAttribute("data-geht"))); merken(); malen();
+        var o = c.$("[data-ort]", n); o.setAttribute("tabindex", "-1"); o.style.scrollMarginTop = "150px"; o.focus({ preventScroll: true });
+      });
+      malen();
+      return n;
+    }
+  };
+
   window.STUNDE = {
     id: "ds11", minuten: 90, material: "Abschluss der Einheit",
     frage: "Wie komme ich vom Wollen zum Tun – und welche Geschichte erzähle ich mir dabei?",
@@ -1767,6 +1809,7 @@ window.EINHEIT = (function () {
           { art: "honig", titel: "Motivation", html: "<p>Abwägen, ob ich etwas will – und hinterher bewerten, ob es sich gelohnt hat. Hier wirken Erwartung und Wert.</p>" },
           { art: "petrol", titel: "Volition", html: "<p>Den Willen umsetzen: planen, anfangen, dranbleiben, auch wenn es zäh wird oder etwas ablenkt.</p>" }
         ] },
+        gehen,
         { typ: "text", html: "<h3>Josef und die Nachhilfe</h3><p>Lege jeden Schritt in die passende Phase.</p>" },
         { typ: "sortieren", id: "rubikon", satz: true, faecher: [
           { id: "abwaegen", titel: "abwägen", text: "Will ich das?" }, { id: "planen", titel: "planen", text: "Wann, wo, wie?" },

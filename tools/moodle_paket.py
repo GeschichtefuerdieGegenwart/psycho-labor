@@ -38,7 +38,11 @@ Alle Seiten laufen ohne Internet. Eingaben bleiben im Browser des Geräts;
 Auf dem iPad in Safari öffnen – aus der Dateien-App läuft eine HTML-Datei nur als Vorschau.
 Ausnahme vom Offline-Betrieb: Das Video in DS 5 lädt erst nach Antippen von YouTube und braucht dann Internet.
 
-Neu in dieser Fassung (2.3): Stunde 3 beginnt und endet mit derselben Frage, dazwischen helfen
+Neu in dieser Fassung (2.4):
+  Wahrnehmung 2 bis 5: Stimmkarten statt QR-Code. Alle halten das Tablet hoch, Sie zählen auf auswertung.html.
+  Motivation: Stunde 2 Ein Grund wandert nach innen, Stunde 3 kurzer Film zum Zielspiel,
+  Stunde 5 Fisch im Teich, Stunde 6 Über den Rubikon gehen.
+Schon in Fassung 2.3: Stunde 3 beginnt und endet mit derselben Frage, dazwischen helfen
   ein zweiter Versuch und Hilfen, die erst nach der eigenen Antwort kommen.
 Schon in Fassung 2.2: zu jedem Inhalt eine Geschichte von Jorge Bucay.
   Stunde 2: Linsen – Kontinuum der Regulation

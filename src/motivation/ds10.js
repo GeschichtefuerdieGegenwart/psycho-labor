@@ -33,6 +33,29 @@
       ["nichts – die Botschaft gilt immer", "kaum", "Jede Geschichte erzählt einen Fall mit einer Botschaft. Prüfen heißt fragen, was sie weglässt."]] }
   ];
 
+  /* ---------- Der Fisch im Teich (Fassung 2.4): Der eigene Fisch bleibt gleich groß, nur die anderen ändern sich ---------- */
+  function fisch(x, y, g, klasse) { return '<g transform="translate(' + x + " " + y + ") scale(" + g.toFixed(2) + ')"><path class="' + klasse + '" d="M30 0 C16 -19 -12 -20 -28 -3 L-48 -15 V15 L-28 3 C-12 20 16 19 30 0Z"/><circle cx="15" cy="-5" r="3" class="f-flaeche"/></g>'; }
+  var teich = {
+    typ: "eigen", druck: false,
+    bauen: function (c) {
+      var S = c.S, k0 = S.eigen.teich;
+      var n = c.el('<div class="k-werkbank"><h3>Der Fisch im Teich</h3><p>Der rote Fisch ist Lena oder Tom: Seine Leistung bleibt gleich. Zieh den Regler. <b>Was ändert sich für ihn, obwohl er gleich groß bleibt?</b></p><p><span class="k-pille k-pille--modell">Modell – keine Messwerte</span></p><div data-teich></div><label>Die anderen in der Klasse <output data-aus></output><input type="range" min="0" max="10" step="1" data-regler></label><div class="k-balken" data-balken></div><p aria-live="polite" data-text></p><p class="k-klein">Was lässt das Modell weg? Zum Beispiel, wie die Lehrkraft rückmeldet und ob jemand auf den eigenen Fortschritt schaut.</p></div>');
+      function malen(k) {
+        var g = 0.4 + k * 0.13, satz = k <= 3 ? "Neben schwächeren Mitschülerinnen und Mitschülern wirkt er groß: »Ich kann das gut.«" : k <= 6 ? "Er liegt im Mittelfeld: »Ich kann das ganz ordentlich.«" : "Neben stärkeren wirkt derselbe Fisch klein: »Ich kann das nicht so gut.«";
+        var wort = k <= 3 ? "eher hoch" : k <= 6 ? "mittel" : "eher niedrig";
+        c.$("[data-regler]", n).value = k;
+        c.$("[data-aus]", n).textContent = k <= 3 ? "eher schwach" : k <= 6 ? "gemischt" : "eher stark";
+        c.$("[data-teich]", n).innerHTML = '<svg class="k-svg" viewBox="0 0 640 250" role="img" aria-label="Teich mit einem roten Fisch, der immer gleich groß bleibt, und sechs anderen Fischen. Die anderen sind jetzt ' + (k <= 3 ? "kleiner als er" : k <= 6 ? "etwa so groß wie er" : "größer als er") + '."><rect x="0" y="0" width="640" height="250" rx="10" class="f-petrol-hi"/>' +
+          [[95, 58, 1], [235, 44, 0.9], [520, 60, 1.05], [105, 192, 0.92], [300, 206, 1], [530, 188, 0.96]].map(function (f) { return fisch(f[0], f[1], g * f[2], "f-petrol"); }).join("") + fisch(330, 122, 1, "f-oxid") + "</svg>";
+        c.$("[data-balken]", n).innerHTML = "<div><b>Seine Leistung</b><span role=\"img\" aria-label=\"Leistung: gleich\"><i style=\"width:55%\"></i></span><small>bleibt gleich</small></div><div><b>Sein Selbstkonzept in Mathe</b><span role=\"img\" aria-label=\"Fähigkeitsselbstkonzept: " + wort + '"><i style="width:' + (85 - k * 6) + '%"></i></span><small>' + wort + "</small></div>";
+        c.$("[data-text]", n).textContent = satz;
+      }
+      c.$("[data-regler]", n).addEventListener("input", function () { S.eigen.teich = +this.value; c.sichern(); malen(+this.value); });
+      malen(k0 == null ? 2 : k0);
+      return n;
+    }
+  };
+
   window.STUNDE = {
     id: "ds10", minuten: 90, material: "nach M8, M9 und dem Text »Das Selbstkonzept«",
     frage: "Warum hält sich jemand in einer Klasse für schlecht – und in einer anderen für gut, mit derselben Leistung?",
@@ -93,6 +116,7 @@
           ["Lena – sie lernt ja mit den Besten.", "kaum", "Das klingt plausibel, ist aber umgekehrt: Neben lauter Starken fühlt sich Lena eher klein.", "Lena"],
           ["Tom", "zentral", "Neben Schwächeren wirkt dieselbe Leistung größer. Das Selbstkonzept entsteht im Vergleich.", "Tom"],
           ["beide gleich – die Leistung ist ja gleich", "begruendbar", "Logisch gedacht. Das Selbstkonzept entsteht aber im Vergleich: Wer mehr Bessere um sich hat, sieht sich kleiner.", "gleich"]] }] },
+        teich,
         { typ: "bild", svg: teichBild(), max: "36rem", min: 512, name: "Schaubild Fischteicheffekt", unterschrift: "Modell nach Marsh (1987) – keine Messwerte. So ähnlich sieht die Grafik in deinem Material M8 aus." },
         { typ: "befund", status: "belegte Quelle", quelle: "Marsh (1987), The Big-Fish-Little-Pond Effect on Academic Self-Concept, Journal of Educational Psychology 79 (3), 280–295", html: "<p>Bei gleicher Leistung haben Schülerinnen und Schüler in leistungsstarken Klassen ein <b>niedrigeres</b> Fähigkeitsselbstkonzept als in leistungsschwächeren. Herbert Marsh nannte das den <b>Big-Fish-Little-Pond-Effekt</b>, auf Deutsch Fischteicheffekt. Er wurde in vielen Ländern gefunden.</p>" },
         { typ: "kasten", art: "info", titel: "Und die Leistung? – noch offen", html: "<p>Ob man in einer starken Klasse auch mehr lernt, ist umstritten. Manche Studien finden einen kleinen Vorteil, andere keinen. Gut belegt ist vor allem der Effekt aufs Selbstkonzept.</p>" },

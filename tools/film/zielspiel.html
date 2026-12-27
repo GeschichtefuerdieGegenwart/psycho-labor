@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(../../assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2)}
+@font-face{font-family:T;font-weight:700;src:url(../../assets/fonts/AtkinsonHyperlegibleNext-Bold.woff2)}
+@font-face{font-family:D;src:url(../../assets/fonts/BricolageGrotesque96pt-Bold.woff2)}
+body{margin:0;background:#f3efe7;overflow:hidden}svg{display:block}.satz{font:400 50px D;fill:#2a2622}.m{font:700 30px T;fill:#2a2622}.k{font:400 28px T;fill:#625a52}</style>
+<svg id="s" width="1280" height="720" viewBox="0 0 1280 720">
+<defs><g id="korb"><path d="M-46 -92 L-34 0 H34 L46 -92Z" fill="#7d7364" stroke="#2a2622" stroke-width="5" stroke-linejoin="round"/><path d="M-30 -84 L-22 -8 M-10 -84 L-7 -8 M10 -84 L7 -8 M30 -84 L22 -8" stroke="#e9e2d7" stroke-width="4"/><ellipse cx="0" cy="-92" rx="46" ry="11" fill="#2a2622"/></g>
+<g id="ball"><path d="M-17 -6 L-8 -17 L6 -18 L17 -8 L18 6 L8 17 L-7 18 L-18 8Z" fill="#fffdf9" stroke="#2a2622" stroke-width="4" stroke-linejoin="round"/><path d="M-9 -4 L2 2 L9 -6 M-4 9 L3 3" fill="none" stroke="#7d7364" stroke-width="3"/></g></defs>
+<g id="raum"><rect y="520" width="1280" height="200" fill="#e9e2d7"/><path d="M0 520H1280" stroke="#2a2622" stroke-width="4"/><use href="#korb" x="150" y="560"/><g id="linien"></g>
+<g id="fig"><g id="beinl"><path d="M0 -78 V0" stroke="#1e6b67" stroke-width="16" stroke-linecap="round"/></g><g id="beinr"><path d="M0 -78 V0" stroke="#1e6b67" stroke-width="16" stroke-linecap="round"/></g><path d="M0 -84 V-152" stroke="#9b402d" stroke-width="36" stroke-linecap="round"/><circle cy="-198" r="25" fill="#2a2622"/><path d="M-4 -148 L-34 -116 L-48 -146" fill="none" stroke="#9b402d" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><use href="#ball" x="-54" y="-166"/></g></g>
+<g id="nah"><rect y="520" width="1280" height="200" fill="#e9e2d7"/><path d="M0 520H1280" stroke="#2a2622" stroke-width="4"/><use href="#korb" transform="translate(500 640) scale(3)"/><g id="flug"><use href="#ball" transform="scale(1.9)"/></g></g>
+<g id="schirm"><rect id="rahmen" x="110" y="215" width="1060" rx="22" fill="#2a2622"/><image id="bild" x="130" y="235" width="1020"/></g>
+<g id="drei"></g><g id="ende"><use href="#korb" transform="translate(400 620) scale(2)"/><text class="m" x="400" y="676" text-anchor="middle">zweiter Korb hinten</text><rect x="760" y="400" width="250" height="220" rx="12" fill="#fffdf9" stroke="#2a2622" stroke-width="5"/><path d="M800 440 V480 M820 440 V480 M840 440 V480 M860 440 V480 M792 474 L868 446 M800 510 V550 M820 510 V550 M840 510 V550" stroke="#1e4fb5" stroke-width="6" stroke-linecap="round"/><path d="M800 585 H970" stroke="#7d7364" stroke-width="4"/><text class="m" x="885" y="676" text-anchor="middle">Strichliste</text></g>
+<g id="texte"></g></svg><script>
+const $=i=>document.getElementById(i),kl=(x)=>Math.max(0,Math.min(1,x)),io=x=>(x=kl(x))<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-kl(x),4),NS="http://www.w3.org/2000/svg";
+const XL=[330,520,710,900,1090];
+$("linien").innerHTML=XL.map((x,i)=>`<g><rect x="${x-9}" y="532" width="18" height="160" fill="#f2b233" stroke="#2a2622" stroke-width="3"/><text class="m" x="${x+22}" y="690">${i+1} m</text></g>`).join("");
+$("drei").innerHTML=[0,1,2].map(i=>`<g><circle cx="${340+i*300}" cy="430" r="96" fill="#f5e8cf" stroke="#2a2622" stroke-width="5"/><use href="#ball" transform="translate(${340+i*300} 420) scale(2.2)"/><text class="m" x="${340+i*300}" y="580" text-anchor="middle">Wurf ${i+1}</text></g>`).join("");
+// Szenen: Start, Ende, Sätze [Text, ab, y]
+const SZ=[["raum",0,12],["nah",12,17.6],["schirm",17.6,23.4],["drei",23.4,28.6],["ende",28.6,36]];
+const T=[["Ein Papierkorb, fünf Linien.",.4,4.6,120],["Vor jedem Wurf wählst du selbst,",5.1,11.8,105],["von welcher Linie du wirfst.",5.1,11.8,170],["Du wirfst. Treffer oder daneben?",12.5,17.4,120],["Trag nach jedem Wurf ein,",18.1,23.2,90],["ob du getroffen hast.",18.1,23.2,155],["Dann wählst du neu. Dreimal insgesamt.",23.9,28.4,150],["Es gibt keine Punkte und keinen Preis.",29.1,36,120],["Vorne nicht werfen? Wirf auf den zweiten Korb hinten",31.2,36,215],["oder führe die Strichliste.",31.2,36,265]];
+$("texte").innerHTML=T.map(([t,,,y],i)=>`<text class="satz" x="640" y="${y}" text-anchor="middle" ${i>7?'style="font-size:38px"':""}>${t}</text>`).join("");
+const im=new Image();im.onload=()=>{const h=1020*im.height/im.width;$("bild").setAttribute("height",h);$("bild").setAttribute("href",im.src);$("rahmen").setAttribute("height",h+40);const v=Math.max(195,(720+195-h-40)/2);$("rahmen").setAttribute("y",v);$("bild").setAttribute("y",v+20);document.fonts.load("50px D").then(()=>document.fonts.load("700 30px T")).then(()=>{seek(0);window.bereit=1})};im.src="protokoll.png";
+window.seek=t=>{
+ SZ.forEach(([id,a,b],i)=>{const l=i==SZ.length-1,ein=i?io((t-a)/.5):1,aus=l?0:io((t-b+.0)/.5);const o=$(id);o.style.display=(t>=a&&(l||t<b+.5))?"":"none";o.setAttribute("transform",`translate(${(1-ein)*1280-aus*1280} 0)`)});
+ [...$("texte").children].forEach((e,i)=>{const [,a,b]=T[i];const p=out((t-a)/.5),q=b>=36?0:kl((t-b+.25)/.25);e.setAttribute("opacity",p*(1-q));e.setAttribute("transform",`translate(0 ${(1-p)*18})`)});
+ [...$("linien").children].forEach((g,i)=>{const p=out((t-1-i*.35)/.5);g.setAttribute("opacity",p);g.setAttribute("transform",`translate(0 ${(1-p)*30})`)});
+ // Person geht über alle fünf Linien und wieder zurück bis aus dem Bild: keine Linie wird gewählt
+ const w=(t-5)/7,x=w<.5?1400-w/.5*1150:250+(w-.5)/.5*1150,v=Math.sin(x/26)*26,geht=w>0&&w<1;
+ $("fig").setAttribute("transform",`translate(${x} 640) scale(${w<.5?1:-1} 1)`);$("beinl").setAttribute("transform",`translate(0 -78) rotate(${geht?v:0}) translate(0 78)`);$("beinr").setAttribute("transform",`translate(0 -78) rotate(${geht?-v:0}) translate(0 78)`);
+ // Ball steigt, fällt und hält über dem Rand an: das Ergebnis bleibt offen
+ const f=kl((t-12.9)/2),fx=1330-f*690,fy=330-Math.sin(f*Math.PI)*70-f*50;$("flug").setAttribute("transform",`translate(${fx} ${fy}) rotate(${-f*300})`);
+ [...$("drei").children].forEach((g,i)=>{const p=out((t-24.6-i*.6)/.5);g.setAttribute("opacity",p);g.setAttribute("transform",`translate(0 ${(1-p)*24})`)});
+};</script></html>

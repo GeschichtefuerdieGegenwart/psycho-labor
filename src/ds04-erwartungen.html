@@ -184,7 +184,7 @@
         <li>Vermutung festhalten <span>· allein · 2 Min.</span></li>
         <li>Versuch 1: Spielkarten <span>· allein · 6 Min.</span></li>
         <li>Versuch 2: Eine Person in sechs Wörtern <span>· allein · 3 Min.</span></li>
-        <li>Ergebnis an die Lehrkraft (QR-Code)</li>
+        <li>Warten, bis alle fertig sind</li>
         <li>Auflösung: Beobachtungen und Vermutungen notieren <span>· gemeinsam · 10 Min.</span></li>
         <li>Lernmappe als PDF sichern – <strong>Ende des Labors</strong></li>
       </ol>
@@ -287,10 +287,9 @@
 
 <!-- ===================== Kursvergleich ===================== -->
 <section class="step" id="s-5">
-  <div class="timebox"><b>Schritt 4 von 6</b><i>Ergebnis an die Lehrkraft</i></div>
-  <h2>Dein Ergebnis für den Kurs</h2>
-  <p>Zeig diesen QR-Code deiner Lehrkraft. Dein Ergebnis erscheint <strong>ohne Namen</strong> im Kursdiagramm.</p>
-  <div class="card"><div class="qr-box"><div id="qr"></div><div style="flex:1;min-width:220px"><p class="small">Im Code stehen nur Zahlen: wie viele Karten du erkannt hast, welche Wortliste du hattest und deine zwei Antworten.</p><p class="small">Falls das Scannen nicht klappt:</p><div class="code" id="code"></div></div></div></div>
+  <div class="timebox"><b>Schritt 4 von 6</b><i>warten</i></div>
+  <h2>Beide Versuche sind geschafft</h2>
+  <p>Bei der Auflösung wird vorne gezählt. Deine Stimmkarten bekommst du dort.</p>
   <div class="card warm"><strong>Warte jetzt, bis alle fertig sind.</strong> Die Auflösung machen wir gemeinsam.</div>
   <div class="actions"><button class="btn big" data-next>Zur Auflösung (erst auf Ansage)</button></div>
 </section>
@@ -304,8 +303,8 @@
     <p>Unter den 10 Karten waren <strong>3 Trickkarten</strong>: Farbe und Symbol passten nicht zusammen.</p>
     <div class="tricks" id="tricks"></div>
     <div id="my-cards"></div>
-    <p class="small" style="margin:8px 0 0">Das Ergebnis des ganzen Kurses zeigt deine Lehrkraft am Beamer.</p>
   </div>
+  <div id="karten1"></div>
   <div class="auftrag">
     <span class="label a">Auftrag 1 · Beobachtung beschreiben</span>
     <p>Was ist bei den Trickkarten passiert – bei dir und im Kurs? Beschreibe in 1–2 Sätzen.</p>
@@ -330,11 +329,11 @@
     <p>Alle haben <strong>dieselben sechs Wörter</strong> gelesen – nur in <strong>umgekehrter Reihenfolge</strong>. Das iPad hat zufällig entschieden, wer welche Liste bekommt.</p>
     <div class="lists" id="lists"></div>
     <p id="my-person" style="margin:10px 0 0"></p>
-    <p class="small" style="margin:6px 0 0">Das Ergebnis des ganzen Kurses zeigt deine Lehrkraft am Beamer.</p>
   </div>
+  <div id="karten2"></div>
   <div class="auftrag">
     <span class="label a">Auftrag 1 · Beobachtung beschreiben</span>
-    <p>Schau aufs Kursdiagramm: Haben die beiden Gruppen die Person unterschiedlich eingeschätzt? Beschreibe in 1–2 Sätzen.</p>
+    <p>Schau auf das Klassenbild vorne: Haben die beiden Gruppen die Person unterschiedlich eingeschätzt? Beschreibe in 1–2 Sätzen.</p>
     <div class="hilfe">In jeder Gruppe sind nur 3 oder 4 Personen. Ein Unterschied kann auch Zufall sein. Beschreibe deshalb genau, was du siehst.</div>
     <textarea id="b2" class="short" aria-label="Beobachtung zu Versuch 2"></textarea>
   </div>
@@ -554,8 +553,8 @@
   </div>
 </template>
 
-<script src="../assets/qrcode.js"></script>
 <script src="../assets/lab.js"></script>
+<script src="../assets/stimmkarte.js"></script>
 <script src="../assets/figuren-ds04.js"></script>
 <script>
 /* =====================================================================
@@ -622,14 +621,6 @@ var DATA = {
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#drawer").hidden) closeDrawer(); });
   function unlock() { if (!st.frei) { st.frei = true; save(); } $("#btn-ue").disabled = false; $("#btn-ue").title = "Lernübersicht öffnen"; }
   if (st.frei) unlock();
-
-  Lab.Steps({ hash: true, onShow: function (id) {
-    if (id === "s-5") renderQR();
-    if (id === "s-6" || id === "s-7" || id === "s-8") unlock();
-    if (id === "s-6") renderA1();
-    if (id === "s-7") renderA2();
-    if (id === "s-8") renderChecklist();
-  } });
 
   /* ---------- Schritt 1: Vermutung ---------- */
   var vSel = st.vermutung ? st.vermutung.v : null;
@@ -734,11 +725,8 @@ var DATA = {
     return { nk: nk, tk: tk, tf: tf, det: det };
   }
   function complete() { return st.antw.length >= D.karten.length && st.wordsDone && st.e && st.p0; }
-  function payload() { var cs = cardStats(st); return ["ds04", st.id, cs.nk, cs.tk, cs.tf, st.L, st.p0 * 10, st.e].join("."); }
-  function renderQR() {
-    if (!complete()) { $("#qr").innerHTML = '<p class="small">Es fehlen noch Antworten. Geh zurück und beende beide Versuche.</p>'; $("#code").textContent = "–"; return; }
-    var p = payload(); $("#qr").innerHTML = Lab.qrSVG(Lab.resultURL(p), 230); $("#code").textContent = p;
-  }
+  function karten1() { Lab.stimmkarten($("#karten1"), [{ frage: "Wie viele der 3 Trickkarten hast du als seltsam bemerkt?", antwort: st.antw.length >= D.karten.length ? cardStats(st).tk + " von 3" : "" }]); }
+  function karten2() { Lab.stimmkarten($("#karten2"), [{ frage: "Wie sympathisch wirkte die Person?", antwort: st.p0 ? "Liste " + st.L + ": " + (st.p0 >= 5 ? "sympathisch" : st.p0 === 4 ? "mittel" : "unsympathisch") : "" }]); }
   function cardName(c) { return (c[2] === "rot" ? "rote " : "schwarze ") + F.NAME[c[1]] + "-" + c[0]; }
   function answerName(a) { if (!a) return "–"; if (a.s === "x") return "„Etwas war seltsam“"; return "„" + (a.r || "?") + " " + F.NAME[a.s] + "“"; }
   var KIND = { seltsam: "bemerkt, dass etwas nicht stimmt", form: "das Symbol behalten – die Farbe passend gemacht", farbe: "die Farbe behalten – das Symbol passend gemacht", anders: "eine andere Antwort gegeben" };
@@ -809,7 +797,7 @@ var DATA = {
     else h += "<tr><th>Meine Liste und Antworten</th><td>Liste <b>" + s.L + "</b> · sympathisch: <b>" + (s.p0 || "–") + " von 7</b> · „" + (s.e ? D.typ[s.e] : "–") + "“</td></tr>";
     h += "<tr><th>Meine Beobachtung</th><td>" + ans(leer ? "" : s.b2, 2) + "</td></tr>";
     h += "<tr><th>Meine erste Vermutung</th><td>" + ans(leer ? "" : s.v2, 2) + "</td></tr></table></div>";
-    h += '<div class="avoid"><h3>Kursergebnis (vom Beamer abschreiben)</h3><p style="line-height:2.2;margin:0">Trickkarten als seltsam bemerkt: ______ % · normale Karten richtig: ______ % · Sympathie Liste A: Ø ______ · Liste B: Ø ______<br>„fähige Person mit Schwächen“: Liste A ____ von ____ · Liste B ____ von ____</p></div>';
+    h += '<div class="avoid"><h3>Klassenbild (vom Board abschreiben)</h3><p style="line-height:2.2;margin:0">Trickkarten als seltsam bemerkt: 0 von 3: ____ · 1 von 3: ____ · 2 von 3: ____ · 3 von 3: ____<br>Liste A: sympathisch ____ · mittel ____ · unsympathisch ____ &nbsp; Liste B: sympathisch ____ · mittel ____ · unsympathisch ____</p></div>';
     h += '<div class="avoid"><h3>Notizen aus dem Gespräch</h3>' + lines(5) + "</div>";
     return h + "</div>";
   }
@@ -836,6 +824,14 @@ var DATA = {
     if (!confirm("Alle Eingaben dieser Stunde auf diesem iPad löschen?")) return;
     Lab.remove("ds04b"); window.location.hash = ""; window.location.reload();
   });
+
+  /* Zuletzt starten: Beim Neuladen mitten in der Auflösung müssen alle Werte schon stehen. */
+  Lab.Steps({ hash: true, onShow: function (id) {
+    if (id === "s-6" || id === "s-7" || id === "s-8") unlock();
+    if (id === "s-6") { renderA1(); karten1(); }
+    if (id === "s-7") { renderA2(); karten2(); }
+    if (id === "s-8") renderChecklist();
+  } });
 })();
 </script>
   <p class="urheberzeile" style="font-size:1rem;opacity:.72;margin-top:1.5rem">© 2026 Mario Walter · Inhalte CC BY-NC-SA 4.0 · Code MIT · mit KI-Unterstützung entwickelt</p>

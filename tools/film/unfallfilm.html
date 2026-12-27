@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><body style="margin:0;background:#cfe0de"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from "three"; import {RoundedBoxGeometry} from "./node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js";
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1280,720);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;document.body.append(r.domElement);
+const s=new T.Scene();s.background=new T.Color("#cfe0de");s.fog=new T.Fog("#cfe0de",45,90);
+const c=new T.PerspectiveCamera(38,16/9,.1,200);c.position.set(5,8.5,19);c.lookAt(-2.5,.4,-2);
+s.add(new T.HemisphereLight("#ffffff","#8d8a78",1.5));const L=new T.DirectionalLight("#fff1d8",2.6);L.position.set(12,20,10);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-32,right:24,top:26,bottom:-26,far:70});L.shadow.bias=-.0005;L.shadow.normalBias=.04;s.add(L);
+const M=(f,o={})=>new T.MeshStandardMaterial({color:f,roughness:.85,...o}),B=(w,h,d,m,x,y,z,sh=1)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.receiveShadow=true;b.castShadow=!!sh;s.add(b);return b};
+B(200,.2,200,M("#a9b88c"),0,-.2,0,0);
+const asph=M("#6d6963"),weg=M("#ddd5c6"),strich=M("#f4efe4");
+B(200,.1,7,asph,0,-.05,1.2,0);B(7,.1,120,asph,4,-.049,-62.3,0);
+for(const [x,w] of [[-51,103],[58.5,102]])B(w,.22,2.2,weg,x,0,-3.4,0);B(200,.22,2.2,weg,0,0,5.8,0);
+for(const x of [-.6,8.6])B(2.2,.22,110,weg,x,.001,-59.5,0);
+for(let x=-60;x<60;x+=4)if(x<-1||x>8)B(2,.02,.16,strich,x,.012,1.2,0);
+for(let z=-60;z<-6;z+=4)B(.16,.02,2,strich,4,.013,z,0);
+const baum=(x,z,g)=>{const st=new T.Mesh(new T.CylinderGeometry(.16*g,.2*g,1.6*g,10),M("#7a5a3c"));st.position.set(x,.8*g,z);const k=new T.Mesh(new T.IcosahedronGeometry(1.25*g,2),M("#6f8f55"));k.position.set(x,2.5*g,z);[st,k].forEach(o=>{o.castShadow=true;s.add(o)})};
+[[-8,-7,1.1],[-15,-6.5,1.3],[-22,-7.5,1],[12,-7,1.2],[19,-7.5,1.1],[-12,-14,1.4],[13,-17,1.3],[-4,-16,1.2]].forEach(a=>baum(...a));
+const haus=(x,z,w,h,d,f)=>{B(w,h,d,M(f),x,h/2,z);const da=new T.Mesh(new T.CylinderGeometry(0,Math.hypot(w,d)/1.9,2,4,1),M("#a5573f"));da.rotation.y=Math.PI/4;da.position.set(x,h+1,z);da.castShadow=true;s.add(da);for(let i=-1;i<2;i+=2)B(1.1,1.2,.08,M("#5e7480"),x+i*w/4,h*.55,z+d/2+.02,0)};
+haus(-19,-14,8,4.5,7,"#e9dcc3");haus(16,-14,7,4.5,7,"#dfc6b2");haus(-30,-13,8,5,7,"#d5dcd6");
+function auto(f){const g=new T.Group(),la=M(f,{roughness:.35,metalness:.1}),gl=M("#2f3b42",{roughness:.2}),add=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+add(new RoundedBoxGeometry(4.2,.72,1.8,5,.28),la,0,.68,0);add(new RoundedBoxGeometry(2.25,.72,1.56,5,.3),gl,-.15,1.24,0);add(new RoundedBoxGeometry(1.75,.1,1.42,3,.05),la,-.15,1.59,0);
+const R=new T.CylinderGeometry(.34,.34,.24,24),n=new T.CylinderGeometry(.17,.17,.26,16);g.rad=[];for(const x of [-1.3,1.3])for(const z of [-.82,.82]){for(const [q,m] of [[R,M("#26231f")],[n,M("#cfc9bd")]]){const o=add(q,m,x,.34,z);o.rotation.x=Math.PI/2}}
+for(const z of [-.58,.58]){add(new RoundedBoxGeometry(.1,.18,.34,2,.04),M("#fff6d8"),2.07,.78,z);add(new RoundedBoxGeometry(.1,.16,.34,2,.04),M("#a02a20"),-2.07,.78,z)}
+s.add(g);return g}
+const rot=auto("#c4472c"),blau=auto("#2f6fb0"),V=30/3.6,TC=3.4;
+/* t in Sekunden; beide fahren bis zur Berührung genau 30 km/h */
+window.seek=t=>{const v=Math.min(t,TC)-TC,n=Math.max(0,t-TC),e=1-Math.exp(-n*4.2);
+rot.position.set(.55+V*v+e*.75,0,2.6-2.6+2.95-e*.05);rot.rotation.y=-e*.05;
+blau.rotation.y=-Math.PI/2-e*.13;blau.position.set(3.55+e*.8,0,.75+V*v+e*1.05);
+r.render(s,c)};
+seek(0);window.bereit=1;
+</script></body></html>

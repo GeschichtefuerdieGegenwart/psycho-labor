@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- Automatisch erzeugt aus entwurf/unfallfilm/src/index.html mit tools/inline.js – bitte dort bearbeiten. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Was hast du gesehen? – Psycho-Labor (Entwurf)</title>
+<style>
+/* eingebettet: lab.css */
+/* Psycho-Labor – gemeinsames Design für alle Bausteine
+   Ruhig, gut lesbar auf dem iPad, große Touch-Flächen. */
+
+:root {
+  --bg: #f5f1ea;
+  --paper: #fffdf9;
+  --ink: #1d2230;
+  --ink-soft: #545b6b;
+  --line: #e2dbcf;
+  --accent: #0e6b68;        /* Petrol: Hauptfarbe */
+  --accent-soft: #d8ecea;
+  --warm: #d9643f;          /* Koralle: Hervorhebung */
+  --warm-soft: #fbe3d9;
+  --gold: #b9871c;
+  --gold-soft: #f6ead0;
+  --ok: #2f7d4a;
+  --ok-soft: #dcefe2;
+  --radius: 18px;
+  --shadow: 0 1px 2px rgba(29, 34, 48, .06), 0 6px 24px rgba(29, 34, 48, .06);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --top-bg: rgba(245, 241, 234, .92);
+  --on-accent: #fff;
+  --gold-ink: #6b4e0b;
+  --font-display: ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 19px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a { color: var(--accent); }
+
+/* ---------- Kopfzeile ---------- */
+.lab-top {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 22px;
+  background: var(--top-bg);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.lab-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-weight: 700; font-size: 18px;
+  color: var(--ink); text-decoration: none; white-space: nowrap;
+}
+.lab-logo svg { width: 30px; height: 30px; }
+.lab-top .lab-title { color: var(--ink-soft); font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Fortschritt durch die sieben Schritte */
+.lab-progress { margin-left: auto; display: flex; gap: 6px; }
+.lab-progress span {
+  width: 26px; height: 6px; border-radius: 3px; background: var(--line);
+  transition: background .3s;
+}
+.lab-progress span.done { background: var(--accent); }
+.lab-progress span.now { background: var(--warm); }
+
+/* ---------- Grundlayout ---------- */
+.lab-main { max-width: 900px; margin: 0 auto; padding: 28px 22px 80px; }
+
+.step { display: none; animation: fade .35s ease; }
+.step.active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.kicker {
+  display: inline-block; margin: 0 0 8px;
+  font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--accent);
+}
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 36px; }
+h2 { font-size: 28px; }
+h3 { font-size: 21px; }
+p { margin: 0 0 14px; }
+.lead { font-size: 21px; color: var(--ink-soft); }
+.small { font-size: 15px; color: var(--ink-soft); }
+
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+  margin: 0 0 18px;
+}
+.card.accent { background: var(--accent-soft); border-color: transparent; box-shadow: none; }
+.card.warm { background: var(--warm-soft); border-color: transparent; box-shadow: none; }
+.card.gold { background: var(--gold-soft); border-color: transparent; box-shadow: none; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } h1 { font-size: 30px; } }
+
+/* ---------- Knöpfe ---------- */
+.btn {
+  -webkit-appearance: none; appearance: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px; padding: 0 26px;
+  border: 0; border-radius: 999px;
+  font: 600 19px var(--font);
+  background: var(--accent); color: var(--on-accent);
+  cursor: pointer; touch-action: manipulation;
+  transition: transform .08s, filter .2s;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.secondary { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.btn.warm { background: var(--warm); }
+.btn.big { min-height: 72px; font-size: 22px; padding: 0 36px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; align-items: center; }
+
+/* Auswahl-Kacheln (Vorhersage, Sortieren) */
+.choices { display: grid; gap: 12px; margin: 14px 0; }
+.choice {
+  -webkit-appearance: none; appearance: none; text-align: left;
+  min-height: 60px; padding: 14px 18px;
+  border: 2px solid var(--line); border-radius: 14px;
+  background: var(--paper); color: var(--ink);
+  font: 500 18px var(--font); cursor: pointer;
+}
+.choice.selected { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Schieberegler */
+.slider-row { display: flex; align-items: center; gap: 18px; margin: 10px 0 4px; }
+input[type=range] { flex: 1; height: 44px; accent-color: var(--accent); }
+.slider-value { min-width: 110px; text-align: right; font: 700 26px var(--font-display); color: var(--accent); }
+
+textarea {
+  width: 100%; min-height: 130px; padding: 14px 16px;
+  border: 2px solid var(--line); border-radius: 14px;
+  font: 18px/1.5 var(--font); color: var(--ink); background: var(--paper);
+  resize: vertical;
+}
+textarea:focus { outline: none; border-color: var(--accent); }
+
+/* Aufklappbare Tipps (gestufte Hilfen) */
+details.hint { margin: 12px 0; border-radius: 14px; background: var(--gold-soft); padding: 4px 16px; }
+details.hint summary { cursor: pointer; font-weight: 600; padding: 10px 0; color: var(--gold-ink); list-style: none; }
+details.hint summary::-webkit-details-marker { display: none; }
+details.hint summary::before { content: "＋ "; }
+details.hint[open] summary::before { content: "－ "; }
+details.hint > div { padding: 0 0 12px; }
+
+/* Datenanzeige */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 12px 0 6px; }
+.stat {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px;
+}
+.stat .lbl { font-size: 15px; color: var(--ink-soft); }
+.stat .val { font: 700 32px var(--font-display); }
+.stat .sub { font-size: 14px; color: var(--ink-soft); }
+
+.chart { width: 100%; height: auto; display: block; }
+.chart text { font-family: var(--font); }
+
+/* Merksatz */
+.merksatz {
+  border-left: 6px solid var(--accent); padding: 14px 18px; margin: 16px 0;
+  background: var(--paper); border-radius: 0 14px 14px 0; font-size: 20px;
+}
+
+/* Privat-Hinweis */
+.private {
+  display: flex; gap: 10px; align-items: flex-start;
+  font-size: 15px; color: var(--ink-soft); margin: 8px 0 12px;
+}
+.private svg { flex: 0 0 20px; margin-top: 2px; }
+
+/* QR-Übergabe */
+.qr-box { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.qr-box canvas, .qr-box svg { background: #fff; padding: 10px; border-radius: 12px; }
+.code { font: 600 17px ui-monospace, Menlo, monospace; background: var(--paper); border: 1px dashed var(--line); border-radius: 10px; padding: 8px 12px; word-break: break-all; }
+
+/* Sortieraufgabe */
+.sort-item { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sort-item:last-child { border-bottom: 0; }
+.seg { display: inline-flex; border-radius: 999px; background: var(--bg); padding: 4px; }
+.seg button {
+  -webkit-appearance: none; appearance: none; border: 0; background: transparent;
+  min-height: 44px; padding: 0 14px; border-radius: 999px; font: 600 15px var(--font); color: var(--ink-soft); cursor: pointer;
+}
+.seg button.on { background: var(--accent); color: var(--on-accent); }
+.sort-item.right .seg button.on { background: var(--ok); }
+.sort-item.wrong .seg button.on { background: var(--warm); }
+.feedback { font-size: 15px; color: var(--ink-soft); grid-column: 1 / -1; display: none; }
+.checked .feedback { display: block; }
+
+/* ---------- Druck: Zusammenfassung als PDF ---------- */
+.print-only { display: none; }
+@media print {
+  body { background: #fff; font-size: 12pt; }
+  .lab-top, .step, .actions, .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .card { box-shadow: none; break-inside: avoid; }
+  .lab-main { padding: 0; max-width: none; }
+}
+
+[hidden] { display: none !important; }
+
+/* ---------- Dunkelmodus: nur für Seiten mit <html class="dm"> ----------
+   Folgt der Systemeinstellung; data-theme="light|dark" erzwingt eine Variante. */
+html.dm { color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  html.dm:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #13161d; --paper: #1c202b; --ink: #eef0f4; --ink-soft: #aeb5c2; --line: #353c4d;
+    --accent: #52b6b0; --accent-soft: #173a3b; --warm: #f08d69; --warm-soft: #452a20;
+    --gold: #e2b650; --gold-soft: #3a311c; --gold-ink: #f1d391; --ok: #63c486; --ok-soft: #1a3524;
+    --shadow: 0 1px 2px rgba(0,0,0,.4); --top-bg: rgba(19, 22, 29, .92); --on-accent: #0b1d1c;
+  }
+}
+html.dm[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #13161d; --paper: #1c202b; --ink: #eef0f4; --ink-soft: #aeb5c2; --line: #353c4d;
+  --accent: #52b6b0; --accent-soft: #173a3b; --warm: #f08d69; --warm-soft: #452a20;
+  --gold: #e2b650; --gold-soft: #3a311c; --gold-ink: #f1d391; --ok: #63c486; --ok-soft: #1a3524;
+  --shadow: 0 1px 2px rgba(0,0,0,.4); --top-bg: rgba(19, 22, 29, .92); --on-accent: #0b1d1c;
+}
+
+/* ---------- Lern-Widgets (assets/widgets.js) ---------- */
+.w-q { font-weight: 600; font-size: 20px; margin: 0 0 6px; }
+.w .choices { margin: 10px 0; }
+.choice.right { border-color: var(--ok); background: var(--ok-soft); }
+.choice.wrong { border-color: var(--warm); background: var(--warm-soft); }
+.choice.lv-ok { border-color: var(--ok); background: var(--ok-soft); }
+.choice.lv-mid { border-color: var(--gold); background: var(--gold-soft); }
+.choice.lv-low { border-color: var(--warm); background: var(--warm-soft); }
+.choice:disabled { cursor: default; }
+.w-reason { display: block; margin: 10px 0 0; }
+.w-reason span { display: block; font-size: 15px; color: var(--ink-soft); margin-bottom: 6px; }
+.w-reason textarea { min-height: 76px; }
+.w-fb:empty, .w-res:empty { display: none; }
+.w-fb { margin-top: 14px; padding: 14px 18px; border-radius: 14px; background: var(--bg); border-left: 6px solid var(--line); }
+.w-fb.fb-ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.w-fb.fb-no { border-left-color: var(--warm); background: var(--warm-soft); }
+.w-fb.fb-mid { border-left-color: var(--gold); background: var(--gold-soft); }
+.w-next { margin: 8px 0 0; font-size: 16px; color: var(--ink-soft); }
+.w-tipbox { margin-top: 12px; padding: 12px 16px; border-radius: 14px; background: var(--gold-soft); font-size: 17px; }
+.w-row { display: grid; grid-template-columns: 1fr auto; gap: 10px 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.w-row:last-child { border-bottom: 0; }
+.w-row .seg { flex-wrap: wrap; justify-content: flex-end; }
+.w-rowfb { grid-column: 1 / -1; font-size: 16px; display: none; }
+.w-row.checked .w-rowfb { display: block; }
+.w-row.right .seg button.on { background: var(--ok); color: var(--on-accent); }
+.w-row.wrong .seg button.on { background: var(--warm); color: var(--on-accent); }
+@media (max-width: 720px) { .w-row { grid-template-columns: 1fr; } .w-row .seg { justify-content: flex-start; } }
+.w-situation { background: var(--bg); border-radius: 14px; padding: 14px 18px; margin: 0 0 12px; font-size: 18px; }
+.w-worked { border: 2px dashed var(--accent); border-radius: 14px; padding: 12px 16px; margin: 0 0 12px; font-size: 17px; }
+.lv-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; margin-right: 4px; }
+.lv-badge.lv-ok { background: var(--ok); color: var(--on-accent); }
+.lv-badge.lv-mid { background: var(--gold); color: var(--on-accent); }
+.lv-badge.lv-low { background: var(--warm); color: var(--on-accent); }
+.w-allbox { margin-top: 12px; }
+.w-allrow { padding: 10px 0; border-top: 1px solid var(--line); font-size: 16px; }
+.w-mine { background: var(--bg); border-radius: 14px; padding: 12px 16px; }
+.w-mine p { margin: 4px 0 0; }
+.w-res { margin-top: 14px; }
+.w-live { margin-top: 10px; }
+.crit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 720px) { .crit { grid-template-columns: 1fr; } }
+.crit-col { background: var(--bg); border-radius: 14px; padding: 12px 14px; }
+.crit-col h4 { margin: 0 0 8px; font-family: var(--font-display); font-size: 18px; color: var(--accent); }
+.crit-item { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; padding: 6px 0; cursor: pointer; }
+.crit-item input { width: 24px; height: 24px; flex: 0 0 24px; accent-color: var(--accent); margin-top: 1px; }
+.center { text-align: center; }
+:focus-visible { outline: 3px solid var(--warm); outline-offset: 2px; }
+
+</style>
+<style>
+  video { width: 100%; display: block; border-radius: 14px; background: #cfe0de; }
+  .btn { min-height: 48px; } summary { min-height: 44px; cursor: pointer; font-weight: 700; padding-top: 10px; }
+  .frage { border: 0; padding: 0; margin: 0 0 22px; } .frage legend { font-weight: 700; font-size: 20px; padding: 0; }
+  .zwei { display: flex; gap: 12px; flex-wrap: wrap; } .zwei .choice { flex: 1; min-width: 140px; text-align: center; min-height: 52px; }
+  input.zahl { font: 700 28px var(--font-display); width: 130px; min-height: 56px; padding: 4px 14px; border: 2px solid var(--accent); border-radius: 12px; background: var(--paper); color: var(--ink); }
+  textarea { width: 100%; box-sizing: border-box; min-height: 90px; font: inherit; padding: 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); }
+  .tab { overflow-x: auto; }
+  .zaehl { display: flex; align-items: center; gap: 10px; margin: 8px 0; flex-wrap: wrap; } .zaehl span { flex: 1; min-width: 150px; }
+  .zaehl button { width: 48px; height: 48px; font: 700 24px var(--font); border: 2px solid var(--accent); border-radius: 12px; background: var(--paper); color: var(--accent); } .zaehl output { font: 700 26px var(--font-display); min-width: 1.6em; text-align: center; }
+</style>
+</head>
+<body>
+<header class="lab-top"><strong>Psycho-Labor</strong><span class="lab-title">Entwurf · Gedächtnis</span><div class="lab-progress" aria-hidden="true"></div></header>
+<main class="lab-main">
+
+<section class="step" id="s-1">
+  <span class="kicker">Versuch zum Gedächtnis</span>
+  <h1 tabindex="-1">Was hast du gesehen?</h1>
+  <p class="lead">Du siehst gleich einen kurzen Film und beantwortest danach ein paar Fragen dazu.</p>
+  <div class="card accent"><h3>Bevor es losgeht</h3><ul>
+    <li>Im Film stoßen zwei Autos in langsamer Fahrt zusammen. Es sind Modellautos, keine Menschen sind zu sehen. <strong>Wenn du das nicht sehen möchtest, sag es – du kannst vorne beim Zählen helfen.</strong></li>
+    <li>Nicht alle bekommen genau dasselbe. Was sich unterscheidet, erfährst du noch in dieser Stunde vollständig.</li>
+    <li>Schau nicht auf andere Tablets und sprich erst nach den Fragen darüber.</li>
+    <li>Es ist kein Test. Über einzelne Personen sagt das Ergebnis nichts.</li></ul></div>
+  <fieldset class="frage"><legend>Zählt im Raum durch: 1, 2, 1, 2 … Welche Zahl hast du?</legend><div class="zwei choices" data-wahl="g"><button type="button" class="choice" data-v="1">1</button><button type="button" class="choice" data-v="2">2</button></div></fieldset>
+  <div class="actions"><button class="btn" id="w1" disabled>Weiter zum Film</button></div>
+</section>
+
+<section class="step" id="s-2">
+  <h1 tabindex="-1">Der Film</h1>
+  <p>Der Film dauert sechs Sekunden, hat keinen Ton und läuft <strong>nur einmal</strong>. Starte ihn, wenn du bereit bist.</p>
+  <video id="film" src="unfall.mp4" playsinline muted preload="auto" disablepictureinpicture aria-label="Stummer Film: Ein rotes und ein blaues Modellauto fahren auf eine Kreuzung zu und stoßen dort zusammen."></video>
+  <p id="film-status" role="status"></p>
+  <div class="actions"><button class="btn big" id="start">Film starten</button><button class="btn" id="w2" hidden>Weiter zu den Fragen</button></div>
+</section>
+
+<section class="step" id="s-3">
+  <h1 tabindex="-1">Frage 1</h1>
+  <label for="tempo" style="font-size:22px;font-weight:700;display:block;margin-bottom:14px" id="tempo-frage"></label>
+  <p><input class="zahl" id="tempo" type="number" inputmode="numeric" min="1" max="200" step="1"> <strong>km/h</strong></p>
+  <p class="small">Schätze. Eine genaue Zahl kann niemand wissen.</p>
+  <div class="actions"><button class="btn" id="w3" disabled>Weiter</button></div>
+</section>
+
+<section class="step" id="s-4">
+  <h1 tabindex="-1">Noch vier kurze Fragen</h1>
+  <p>Antworte aus dem Gedächtnis.</p>
+  <div id="fragen"></div>
+  <div class="actions"><button class="btn" id="w4" disabled>Fertig</button></div>
+</section>
+
+<section class="step" id="s-5">
+  <h1 tabindex="-1">Geschafft</h1>
+  <div class="card warm"><strong>Warte hier.</strong> Es geht erst weiter, wenn deine Lehrkraft es ansagt. Verrate noch nichts.</div>
+  <div class="actions"><button class="btn" id="w5">Auflösung zeigen (auf Ansage)</button></div>
+</section>
+
+<section class="step" id="s-6">
+  <span class="kicker">Auflösung</span>
+  <h1 tabindex="-1">Ein einziges Wort war anders</h1>
+  <p>Alle haben denselben Film gesehen. Nur in Frage 1 stand ein anderes Verb:</p>
+  <div class="grid2"><div class="card"><h3>Gruppe 1</h3><p>Wie schnell fuhren die Autos, als sie <strong>zusammenkrachten</strong>?</p></div><div class="card"><h3>Gruppe 2</h3><p>Wie schnell fuhren die Autos, als sie <strong>sich berührten</strong>?</p></div></div>
+  <div class="card gold"><h3>Was im Film wirklich war</h3><p style="margin:0">Beide Autos fahren im Modell genau <strong>30 km/h</strong>. <strong>Zerbrochenes Glas gibt es im Film nicht</strong>, eine Ampel auch nicht. Bäume stehen am Straßenrand.</p></div>
+  <div id="karten"></div>
+  <details class="card" id="board"><summary>Für das Board: Klassenbild eintippen</summary>
+    <p>Erst Gruppe 1, dann Gruppe 2: Alle halten ihre Stimmkarte hoch. Tippe die geschätzten Zahlen mit Leerzeichen dazwischen ein.</p>
+    <div class="grid2" id="board-felder"></div>
+    <p id="board-text" role="status"></p>
+    <p class="small">Kleine Zahlen sind kein Befund, sie sind ein Anlass zum Gespräch. Die Zahlen bleiben auf diesem Gerät.</p></details>
+  <div class="actions"><button class="btn" data-next>Was die Forschung fand</button></div>
+</section>
+
+<section class="step" id="s-7">
+  <span class="kicker">Der Originalversuch</span>
+  <h1 tabindex="-1">Loftus und Palmer (1974)</h1>
+  <p><strong>Versuch 1:</strong> 45 Studierende sahen Filme von Autounfällen. Die Frage nach dem Tempo enthielt je nach Gruppe ein anderes Verb.</p>
+  <div class="card tab"><table><thead><tr><th>Verb in der Frage</th><th>geschätztes Tempo im Mittel</th></tr></thead><tbody>
+    <tr><td>zusammenkrachen (smashed)</td><td>40,8 mph ≈ 66 km/h</td></tr><tr><td>zusammenprallen (collided)</td><td>39,3 mph ≈ 63 km/h</td></tr><tr><td>anstoßen (bumped)</td><td>38,1 mph ≈ 61 km/h</td></tr><tr><td>treffen (hit)</td><td>34,0 mph ≈ 55 km/h</td></tr><tr><td>sich berühren (contacted)</td><td>31,8 mph ≈ 51 km/h</td></tr></tbody></table></div>
+  <p><strong>Versuch 2:</strong> 150 Studierende. Eine Woche nach dem Film kam die Frage: »Hast du zerbrochenes Glas gesehen?« Es gab keins.</p>
+  <div class="card tab"><table><thead><tr><th>Frage eine Woche vorher</th><th>»Ja, Glas gesehen«</th></tr></thead><tbody><tr><td>mit »zusammenkrachen«</td><td>16 von 50</td></tr><tr><td>mit »treffen«</td><td>7 von 50</td></tr><tr><td>keine Frage nach dem Tempo</td><td>6 von 50</td></tr></tbody></table></div>
+  <p class="small">Belegte Quelle: Loftus, E. F. & Palmer, J. C. (1974). Reconstruction of automobile destruction. Journal of Verbal Learning and Verbal Behavior, 13, 585–589. Verben übersetzt, km/h umgerechnet und gerundet.</p>
+  <div class="actions"><button class="btn secondary" data-prev>Zurück</button><button class="btn" data-next>Was heißt das?</button></div>
+</section>
+
+<section class="step" id="s-8">
+  <h1 tabindex="-1">Erinnerung verändert – oder nur die Antwort?</h1>
+  <p>Zu den höheren Zahlen in Versuch 1 gibt es zwei Erklärungen. Lege dich zuerst fest: Welche überzeugt dich mehr, wenn du an <strong>Versuch 2</strong> denkst?</p>
+  <div class="choices" data-wahl="e"><button type="button" class="choice" data-v="a">Nur die Antwort: Wer unsicher ist, lässt sich vom Wort zu einer höheren Zahl schieben.</button><button type="button" class="choice" data-v="b">Die Erinnerung selbst: Das Wort hat das Bild vom Unfall im Kopf verändert.</button></div>
+  <label for="grund" style="font-weight:700">Begründe mit Versuch 2 (mindestens fünf Wörter):</label>
+  <textarea id="grund" maxlength="400" placeholder="Ich finde … überzeugender, weil …"></textarea>
+  <div id="deutung" aria-live="polite"></div>
+  <div class="card" id="grenzen" hidden><h3>Was unser Versuch nicht zeigt</h3><ul style="margin:0"><li>Wir sind wenige, und wir haben sofort gefragt, nicht nach einer Woche.</li><li>Der Film ist ein Modell. Wer einen echten Unfall miterlebt, ist aufgeregt und selbst betroffen.</li><li>Ein Unterschied zwischen den Gruppen kann auch Zufall sein.</li></ul>
+    <p style="margin:14px 0 0"><strong>Für das Gespräch:</strong> Was folgt daraus für die Frage, wie man Zeuginnen und Zeugen befragt?</p></div>
+  <div class="actions"><button class="btn secondary" data-prev>Zurück</button><button class="btn secondary" id="weg">Eingaben löschen …</button><span id="sicher" hidden><button class="btn warm" id="ja">Ja, alles löschen</button> <button class="btn secondary" id="nein">Abbrechen</button></span></div>
+</section>
+</main>
+<script>
+/* eingebettet: lab.js */
+/* Psycho-Labor – gemeinsame Werkzeuge für alle Bausteine.
+   Alles läuft im Browser. Es werden keine Daten an einen Server gesendet.
+   Ergebnisse liegen nur im Speicher dieses Geräts (localStorage). */
+
+(function () {
+  "use strict";
+
+  var Lab = {};
+
+  /* ---------- Speicher (mit Absicherung, falls blockiert) ---------- */
+  var memory = {};
+  Lab.load = function (key, fallback) {
+    try {
+      var raw = window.localStorage.getItem("psycholabor:" + key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) {
+      return key in memory ? memory[key] : fallback;
+    }
+  };
+  Lab.save = function (key, value) {
+    memory[key] = value;
+    try { window.localStorage.setItem("psycholabor:" + key, JSON.stringify(value)); } catch (e) { /* nur im Arbeitsspeicher */ }
+  };
+  Lab.remove = function (key) {
+    delete memory[key];
+    try { window.localStorage.removeItem("psycholabor:" + key); } catch (e) {}
+  };
+
+  /* ---------- Hilfen ---------- */
+  Lab.$ = function (sel, root) { return (root || document).querySelector(sel); };
+  Lab.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  Lab.uid = function () { return Math.random().toString(36).slice(2, 6); };
+  Lab.mean = function (arr) { var a = arr.filter(function (x) { return typeof x === "number" && !isNaN(x); }); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : NaN; };
+  Lab.sec = function (x) { return isNaN(x) ? "–" : (Math.round(x * 10) / 10).toString().replace(".", ",") + " s"; };
+  Lab.shuffle = function (arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  Lab.esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  Lab.logo = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0e6b68"/><path d="M9 17c0-4.4 3.1-8 7.2-8 3.6 0 6.3 2.6 6.3 6 0 2.1-1 3.5-2.4 4.4l.4 3.6h-5.1l-.3-2.2H12c-1.7 0-3-1.6-3-3.8z" fill="#fffdf9"/><circle cx="17.5" cy="14.5" r="2.2" fill="#d9643f"/></svg>';
+  Lab.lockIcon = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+
+  /* ---------- Schritte und Fortschritt ---------- */
+  Lab.Steps = function (opts) {
+    var steps = Lab.$$(".step");
+    var bar = Lab.$(".lab-progress");
+    var current = 0;
+    if (bar) bar.innerHTML = steps.map(function () { return "<span></span>"; }).join("");
+    function show(i) {
+      current = Math.max(0, Math.min(steps.length - 1, i));
+      steps.forEach(function (s, k) { s.classList.toggle("active", k === current); });
+      if (bar) Lab.$$("span", bar).forEach(function (d, k) { d.className = k < current ? "done" : (k === current ? "now" : ""); });
+      window.scrollTo(0, 0);
+      /* Sprungmarke (#s-2-1) für QR-Codes und Wiedereinstieg */
+      if (opts && opts.hash) { try { history.replaceState(null, "", "#" + steps[current].id); } catch (e) {} }
+      if (opts && opts.onShow) opts.onShow(steps[current].id, current);
+    }
+    Lab.$$("[data-next]").forEach(function (b) { b.addEventListener("click", function () { show(current + 1); }); });
+    Lab.$$("[data-prev]").forEach(function (b) { b.addEventListener("click", function () { show(current - 1); }); });
+    var startAt = 0;
+    if (opts && opts.hash && window.location.hash.length > 1) {
+      var hid = decodeURIComponent(window.location.hash.slice(1));
+      var hi = steps.findIndex(function (s) { return s.id === hid; });
+      if (hi >= 0) startAt = hi;
+    }
+    show(startAt);
+    /* Der Browser springt beim Laden zur Sprungmarke – die Schritte beginnen aber immer oben. */
+    if (opts && opts.hash) window.addEventListener("load", function () { setTimeout(function () { window.scrollTo(0, 0); }, 0); });
+    return { show: show, get index() { return current; }, goto: function (id) { show(steps.findIndex(function (s) { return s.id === id; })); } };
+  };
+
+  /* Auswahl-Kacheln: genau eine Option */
+  Lab.choiceGroup = function (root, onChange) {
+    Lab.$$(".choice", root).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        Lab.$$(".choice", root).forEach(function (b) { b.classList.remove("selected"); });
+        btn.classList.add("selected");
+        if (onChange) onChange(btn.getAttribute("data-value"));
+      });
+    });
+  };
+
+  /* ---------- QR-Code als SVG ---------- */
+  Lab.qrSVG = function (text, size) {
+    if (!window.PsyQR) return "";
+    var q = window.PsyQR(text), n = q.getModuleCount(), cell = 1, quiet = 2, dim = n + quiet * 2, d = "";
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += "M" + (c + quiet) + " " + (r + quiet) + "h1v1h-1z";
+    return '<svg viewBox="0 0 ' + dim + " " + dim + '" width="' + (size || 220) + '" height="' + (size || 220) + '" shape-rendering="crispEdges" role="img" aria-label="QR-Code"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#1d2230"/></svg>';
+  };
+
+  /* Adresse der Auswertungsseite der Lehrkraft mit den Daten im Anker (#) –
+     der Anker wird beim Öffnen nicht an den Server übertragen. */
+  Lab.resultURL = function (payload) {
+    /* Läuft die Seite nicht über https (z. B. aus IServ geladen), gilt die feste Adresse des Psycho-Labors. */
+    var base = /^https?:$/.test(window.location.protocol) ? window.location.href : "https://geschichtefuerdiegegenwart.github.io/psycho-labor/";
+    var u = new URL("auswertung.html", base);
+    u.hash = "d=" + payload;
+    return u.toString();
+  };
+
+  /* ---------- Punktdiagramm: jede Person ein Punkt, dazu der Mittelwert ---------- */
+  /* groups: [{label, color, values:[...], highlight: number|null}] */
+  Lab.dotPlot = function (groups, opt) {
+    opt = opt || {};
+    var fmt = opt.fmt || Lab.sec;
+    var W = 820, rowH = opt.rowH || 78, left = 230, right = 30, top = 18, bottom = 46;
+    var H = top + bottom + rowH * groups.length;
+    var all = [];
+    groups.forEach(function (g) { all = all.concat(g.values.filter(function (v) { return !isNaN(v); })); if (g.highlight != null) all.push(g.highlight); });
+    var maxV = opt.max || Math.max(10, Math.ceil((Math.max.apply(null, all.concat([1])) * 1.1) / 5) * 5);
+    function x(v) { return left + (W - left - right) * (v / maxV); }
+    var s = '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + Lab.esc(opt.aria || "Diagramm") + '">';
+    var ticks = opt.ticks || 5, step = maxV / ticks;
+    for (var t = 0; t <= ticks; t++) {
+      var tv = Math.round(step * t * 10) / 10, tx = x(tv);
+      s += '<line x1="' + tx + '" y1="' + top + '" x2="' + tx + '" y2="' + (H - bottom + 6) + '" stroke="#e2dbcf" stroke-width="1"/>';
+      s += '<text x="' + tx + '" y="' + (H - bottom + 26) + '" text-anchor="middle" font-size="15" fill="#545b6b">' + String(tv).replace(".", ",") + "</text>";
+    }
+    s += '<text x="' + (W - right) + '" y="' + (H - 4) + '" text-anchor="end" font-size="14" fill="#545b6b">' + Lab.esc(opt.unit || "Sekunden") + "</text>";
+    groups.forEach(function (g, i) {
+      var cy = top + rowH * i + rowH / 2;
+      s += '<text x="' + (left - 16) + '" y="' + (cy + 6) + '" text-anchor="end" font-size="17" font-weight="600" fill="#1d2230">' + Lab.esc(g.label) + "</text>";
+      var vals = g.values.filter(function (v) { return !isNaN(v); });
+      vals.forEach(function (v, k) {
+        var jitter = ((k % 5) - 2) * 6;
+        s += '<circle cx="' + x(v) + '" cy="' + (cy + jitter) + '" r="9" fill="' + g.color + '" fill-opacity=".45" stroke="' + g.color + '" stroke-width="1.5"/>';
+      });
+      var m = Lab.mean(vals);
+      if (!isNaN(m)) {
+        s += '<line x1="' + x(m) + '" y1="' + (cy - 26) + '" x2="' + x(m) + '" y2="' + (cy + 26) + '" stroke="#1d2230" stroke-width="4" stroke-linecap="round"/>';
+        s += '<text x="' + (x(m) + 10) + '" y="' + (cy - 14) + '" font-size="15" font-weight="700" fill="#1d2230">Ø ' + fmt(m) + "</text>";
+      }
+      if (g.highlight != null && !isNaN(g.highlight)) {
+        s += '<circle cx="' + x(g.highlight) + '" cy="' + cy + '" r="12" fill="none" stroke="#d9643f" stroke-width="4"/>';
+      }
+    });
+    s += "</svg>";
+    return s;
+  };
+
+  /* ---------- Sortieraufgabe "Beobachtung oder Deutung?" ---------- */
+  /* items: [{text, answer:'b'|'d', why}] ; labels: {b:'Beobachtung', d:'Deutung'} */
+  Lab.sortTask = function (root, items, labels) {
+    root.innerHTML = items.map(function (it, i) {
+      return '<div class="sort-item" data-i="' + i + '"><div>' + Lab.esc(it.text) + '</div><div class="seg">' +
+        Object.keys(labels).map(function (k) { return '<button type="button" data-v="' + k + '">' + labels[k] + "</button>"; }).join("") +
+        '</div><div class="feedback"></div></div>';
+    }).join("");
+    Lab.$$(".sort-item", root).forEach(function (row) {
+      Lab.$$(".seg button", row).forEach(function (b) {
+        b.addEventListener("click", function () {
+          Lab.$$(".seg button", row).forEach(function (x) { x.classList.remove("on"); });
+          b.classList.add("on");
+          row.classList.remove("right", "wrong", "checked");
+        });
+      });
+    });
+    return function check() {
+      var right = 0;
+      Lab.$$(".sort-item", root).forEach(function (row) {
+        var it = items[+row.getAttribute("data-i")], on = Lab.$(".seg button.on", row);
+        row.classList.remove("right", "wrong");
+        row.classList.add("checked");
+        var ok = on && on.getAttribute("data-v") === it.answer;
+        if (ok) right++;
+        row.classList.add(ok ? "right" : "wrong");
+        Lab.$(".feedback", row).textContent = (ok ? "Richtig. " : (on ? "Noch einmal überlegen. " : "Noch nicht zugeordnet. ")) + it.why;
+      });
+      return right;
+    };
+  };
+
+  window.Lab = Lab;
+})();
+
+</script>
+<script>
+/* eingebettet: stimmkarte.js */
+/* Stimmkarten für den Block Wahrnehmung: Ergebnis groß zeigen, Tablet hochhalten, vorne wird gezählt (auswertung.html).
+   Löst den QR-Vergleich ab – er hat im Unterricht nicht funktioniert. Es wird nichts übertragen. */
+(function () {
+  "use strict";
+  var Lab = window.Lab;
+  function knopf(art) { return 'style="font:700 19px var(--font);min-height:52px;padding:10px 20px;border-radius:12px;border:2px solid ' + (art ? "#fff" : "var(--accent)") + ";background:" + (art ? "#fff" : "var(--paper)") + ";color:" + (art ? "#1d2230" : "var(--accent)") + ';cursor:pointer"'; }
+  function zeigen(k, zurueck) {
+    var o = document.createElement("div");
+    o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Stimmkarte");
+    o.style.cssText = "position:fixed;inset:0;z-index:90;background:#1d2230;color:#fff;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;text-align:center";
+    o.innerHTML = '<p data-f style="margin:0;font-size:22px;max-width:34ch"></p><strong data-a style="font:700 clamp(44px,9vw,104px)/1.05 var(--font-display);max-width:12ch"></strong><p style="margin:0;font-size:19px">Halte das Tablet hoch, damit vorne gezählt werden kann.</p><button type="button" ' + knopf(1) + ">Schließen</button>";
+    o.querySelector("[data-f]").textContent = k.frage; o.querySelector("[data-a]").textContent = k.antwort;
+    function zu() { o.remove(); document.removeEventListener("keydown", taste); if (zurueck) zurueck.focus(); }
+    function taste(e) { if (e.key === "Escape") zu(); if (e.key === "Tab") { e.preventDefault(); o.querySelector("button").focus(); } }
+    o.querySelector("button").addEventListener("click", zu); document.addEventListener("keydown", taste);
+    document.body.appendChild(o); o.querySelector("button").focus();
+  }
+  /* karten: [{ frage, antwort }] – ohne Antwort erscheint ein Hinweis statt eines Knopfs */
+  Lab.stimmkarten = function (el, karten) {
+    el.innerHTML = '<div class="card accent"><h3>Für das Zählen vorne</h3>' + karten.map(function (k, i) {
+      return '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0"><span style="flex:1;min-width:210px">' + Lab.esc(k.frage) + " <strong>" + Lab.esc(k.antwort || "Hier fehlt noch dein Ergebnis.") + "</strong></span>" + (k.antwort ? '<button type="button" data-karte="' + i + '" ' + knopf(0) + ">Stimmkarte zeigen</button>" : "") + "</div>";
+    }).join("") + '<p class="small" style="margin:0">Gezählt werden Antworten, keine Namen. Es wird nichts übertragen.</p></div>';
+    el.querySelectorAll("[data-karte]").forEach(function (b) { b.addEventListener("click", function () { zeigen(karten[+b.getAttribute("data-karte")], b); }); });
+  };
+})();
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var Lab = window.Lab, $ = Lab.$, $$ = Lab.$$, KEY = "unfallfilm:v1";
+  var st = Lab.load(KEY, null) || { s: 0, a: {} }, board = Lab.load(KEY + ":board", null) || { t: ["", ""], g: [0, 0, 0, 0] };
+  /* Die Frage nach dem Glas steht zwischen Füllfragen, damit sie nicht auffällt. */
+  var FRAGEN = [["farbe", "Welche Farbe hatte das Auto, das von links kam?", ["rot", "blau"]], ["baum", "Hast du Bäume gesehen?", ["ja", "nein"]], ["glas", "Hast du zerbrochenes Glas gesehen?", ["ja", "nein"]], ["ampel", "Hast du eine Ampel gesehen?", ["ja", "nein"]]];
+  function save() { Lab.save(KEY, st); }
+  function worte(t) { return (t || "").trim().split(/\s+/).filter(Boolean).length; }
+  $("#fragen").innerHTML = FRAGEN.map(function (f) { return '<fieldset class="frage"><legend>' + f[1] + '</legend><div class="zwei choices" data-wahl="a.' + f[0] + '">' + f[2].map(function (o) { return '<button type="button" class="choice" data-v="' + o + '">' + o + "</button>"; }).join("") + "</div></fieldset>"; }).join("");
+  function wert(k) { return k.indexOf("a.") === 0 ? st.a[k.slice(2)] : st[k]; }
+  function malen() {
+    $$("[data-wahl]").forEach(function (w) { var v = wert(w.getAttribute("data-wahl")); $$(".choice", w).forEach(function (b) { var an = b.getAttribute("data-v") === v; b.classList.toggle("selected", an); b.setAttribute("aria-pressed", an); }); });
+    $("#w1").disabled = !st.g;
+    $("#tempo-frage").textContent = "Wie schnell fuhren die Autos, als sie " + (st.g === "2" ? "sich berührten" : "zusammenkrachten") + "?";
+    $("#w3").disabled = !(st.tempo >= 1 && st.tempo <= 200);
+    $("#w4").disabled = FRAGEN.some(function (f) { return !st.a[f[0]]; });
+    var fertig = st.e && worte(st.grund) >= 5;
+    $("#deutung").innerHTML = fertig ? '<div class="card accent"><h3>Beide Erklärungen sind im Gespräch</h3><p>' + (st.e === "a" ? "Dafür spricht: Bei einer Schätzung sind viele unsicher, und das Wort gibt eine Richtung vor. Dagegen spricht Versuch 2: Eine Woche später ging es nicht mehr um das Tempo, sondern um Glas – und das kam nach »zusammenkrachen« öfter vor." : "Dafür spricht Versuch 2: Das Glas passt zu einem heftigen Unfall, und es tauchte erst eine Woche später in den Antworten auf. Vorsicht: Auch in dieser Gruppe sagten die meisten richtig, dass sie kein Glas gesehen haben.") + '</p><p style="margin:0">Loftus und Palmer deuten es so: Was wir sehen und was wir danach erfahren, verschmilzt mit der Zeit zu einer Erinnerung. Das ist eine Deutung ihrer Ergebnisse.</p></div>' : "";
+    $("#grenzen").hidden = !fertig;
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-wahl] .choice"); if (!b) return;
+    var k = b.closest("[data-wahl]").getAttribute("data-wahl"), v = b.getAttribute("data-v");
+    if (k.indexOf("a.") === 0) st.a[k.slice(2)] = v; else st[k] = v; save(); malen();
+  });
+  $("#tempo").value = st.tempo || ""; $("#grund").value = st.grund || "";
+  $("#tempo").addEventListener("input", function () { st.tempo = Math.round(+this.value) || 0; save(); malen(); });
+  $("#grund").addEventListener("input", function () { st.grund = this.value; save(); malen(); });
+
+  var bereit = false;
+  var steps = new Lab.Steps({ onShow: function (id, i) {
+    if (bereit) { st.s = i; save(); }
+    if (id === "s-2") filmstand();
+    if (id === "s-6") {
+      Lab.stimmkarten($("#karten"), [{ frage: "Welches Tempo hast du geschätzt?", antwort: st.tempo ? "Gruppe " + st.g + ": " + st.tempo + " km/h" : "" }, { frage: "Hast du zerbrochenes Glas gesehen?", antwort: st.a.glas ? "Gruppe " + st.g + ": " + st.a.glas : "" }]);
+    }
+    var h = $(".step.active h1"); if (h && bereit) h.focus({ preventScroll: true });
+  } });
+
+  /* Der Film läuft einmal; nach einem Neuladen mitten im Film darf er noch einmal starten. */
+  var film = $("#film");
+  function filmstand() { $("#start").hidden = !!st.film; $("#w2").hidden = !st.film; $("#film-status").textContent = st.film ? "Der Film ist gelaufen." : ""; }
+  $("#start").addEventListener("click", function () { this.disabled = true; var k = this; Promise.resolve(film.play()).catch(function () { k.disabled = false; kaputt(); }); });
+  film.addEventListener("ended", function () { st.film = 1; save(); filmstand(); $("#w2").focus(); });
+  function kaputt() { $("#film-status").innerHTML = "<strong>Der Film lässt sich nicht abspielen.</strong> Sag deiner Lehrkraft Bescheid. Sie kann ihn vorne zeigen."; $("#w2").hidden = false; }
+  film.addEventListener("error", kaputt);
+  [1, 2, 3, 4, 5].forEach(function (i) { $("#w" + i).addEventListener("click", function () { steps.show(i); }); });
+
+  /* Board */
+  function zahlen(t) { return (t.match(/\d+/g) || []).map(Number).filter(function (n) { return n >= 1 && n <= 200; }); }
+  function boardMalen() {
+    var m = board.t.map(zahlen);
+    [0, 1].forEach(function (g) { $$("output", $("#board"))[g * 2].textContent = board.g[g * 2]; $$("output", $("#board"))[g * 2 + 1].textContent = board.g[g * 2 + 1]; });
+    $("#board-text").innerHTML = [0, 1].map(function (g) { return m[g].length ? "<strong>Gruppe " + (g + 1) + ":</strong> im Mittel " + Math.round(Lab.mean(m[g])) + " km/h (" + m[g].length + " Schätzungen)" : ""; }).filter(Boolean).join("<br>");
+    Lab.save(KEY + ":board", board);
+  }
+  $("#board-felder").innerHTML = [0, 1].map(function (g) {
+    return "<div><h3>Gruppe " + (g + 1) + '</h3><label for="b' + g + '">Geschätzte km/h</label><textarea id="b' + g + '" inputmode="numeric"></textarea>' + ["Glas: ja", "Glas: nein"].map(function (t, i) { var k = g * 2 + i; return '<div class="zaehl"><span>' + t + '</span><button type="button" data-z="' + k + '" data-d="-1" aria-label="Gruppe ' + (g + 1) + ", " + t + ': eins weniger">−</button><output>0</output><button type="button" data-z="' + k + '" data-d="1" aria-label="Gruppe ' + (g + 1) + ", " + t + ': eins mehr">+</button></div>'; }).join("") + "</div>";
+  }).join("");
+  [0, 1].forEach(function (g) { var f = $("#b" + g); f.value = board.t[g]; f.addEventListener("input", function () { board.t[g] = f.value; boardMalen(); }); });
+  $("#board").addEventListener("click", function (e) { var b = e.target.closest("[data-z]"); if (!b) return; var k = +b.getAttribute("data-z"); board.g[k] = Math.max(0, board.g[k] + +b.getAttribute("data-d")); boardMalen(); });
+  boardMalen();
+
+  $("#weg").addEventListener("click", function () { $("#sicher").hidden = false; $("#nein").focus(); });
+  $("#nein").addEventListener("click", function () { $("#sicher").hidden = true; $("#weg").focus(); });
+  $("#ja").addEventListener("click", function () { Lab.remove(KEY); Lab.remove(KEY + ":board"); window.location.reload(); });
+  malen(); steps.show(st.s || 0); bereit = true;
+})();
+</script>
+</body>
+</html>

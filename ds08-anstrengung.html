@@ -1688,6 +1688,17 @@ window.EINHEIT = (function () {
     }
     return r;
   }
+  /* Kurzer Film zum Ablauf (Fassung 2.4): stumm, startet nur auf Knopfdruck, steht darunter auch als Text.
+     Er zeigt bewusst weder eine gewählte Linie noch ein Wurfergebnis – sonst gäbe er die Wahl vor. */
+  var film = {
+    typ: "eigen", druck: false,
+    bauen: function (c) {
+      var n = c.el('<details class="k-werkbank"' + (c.LK ? " open" : "") + '><summary style="min-height:44px;cursor:pointer;font-weight:700">Der Ablauf als kurzer Film (36 Sekunden, ohne Ton)</summary><p>Tippe auf Abspielen. Du kannst jederzeit anhalten und zurückspulen.</p><video src="assets/film/zielspiel.mp4" controls playsinline preload="metadata" style="width:100%;max-width:60rem;display:block" aria-label="Stummer Film zum Ablauf des Zielspiels. Der Inhalt steht darunter als Text."></video><p data-fehlt hidden role="status">Der Film lässt sich hier nicht laden. Alles Wichtige steht im Text darunter.</p><details><summary style="min-height:44px;cursor:pointer">Der Film als Text</summary><ol><li>Vorne steht ein Papierkorb. Auf dem Boden sind fünf Linien.</li><li>Vor jedem Wurf wählst du selbst, von welcher Linie du wirfst.</li><li>Du wirfst und trägst ein, ob du getroffen hast.</li><li>Dann wählst du neu, dreimal insgesamt.</li><li>Es gibt keine Punkte und keinen Preis. Wer vorne nicht werfen mag, wirft auf den zweiten Korb hinten oder führt die Strichliste.</li></ol></details></details>');
+      c.$("video", n).addEventListener("error", function () { this.hidden = true; c.$("[data-fehlt]", n).hidden = false; });
+      return n;
+    }
+  };
+
   var protokoll = {
     typ: "eigen",
     erledigt: function (S) { var w = S.wurf || []; return !!S.strich || (w.length === 3 && w.every(function (x) { return x && x.l != null && x.t != null; })); },
@@ -2046,6 +2057,7 @@ window.EINHEIT = (function () {
       ] },
       { id: "a2", nr: "2", titel: "Das Zielspiel", sozial: "Plenum", min: 15, zusatz: "ohne KI", oeffnet: "ansage", bloecke: [
         { typ: "kasten", art: "auftrag", titel: "So geht das Spiel", html: "<ul><li>Vorne steht ein Papierkorb. Auf dem Boden sind Linien bei 1, 2, 3, 4 und 5 Metern.</li><li>Jede Person wirft dreimal. <b>Vor jedem Wurf</b> wählst du selbst, von welcher Linie du wirfst.</li><li>Es gibt keine Punkte und keinen Preis. Du entscheidest nur, wie weit weg du dich stellst.</li><li>Trage nach jedem Wurf ein, ob du getroffen hast.</li><li>Wer nicht vor allen werfen mag, wirft auf einen zweiten Korb hinten im Raum oder führt vorne die Strichliste – beides ist in Ordnung.</li><li>Wir deuten nur das Klassenbild, keine einzelnen Würfe.</li></ul>" },
+        film,
         { typ: "fest", id: "linie", label: "Bevor geworfen wird: Welche Linie wählst du für den ersten Wurf – oder würdest du wählen – und warum?", platzhalter: "Ich nehme (würde nehmen) … Meter, weil …", mind: 10, max: 300, kurz: "Welche Linie ich wähle – und warum" },
         protokoll,
         meinMuster,

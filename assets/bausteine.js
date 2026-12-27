@@ -7,6 +7,10 @@
   var B = {};
 
   B.ds02 = {
+    zaehlen: [
+      { frage: "Was habt ihr schneller gefunden?", opt: ["Mittelpunkt", "Nebensache", "gleich schnell"] },
+      { frage: "Wie lange habt ihr mit Flackern gesucht?", opt: ["unter 10 Sekunden", "10 bis 20 Sekunden", "über 20 Sekunden"] }
+    ],
     block: "w",
     ds: 2,
     titel: "Siehst du, was sich ändert?",
@@ -42,7 +46,7 @@
     },
     befund: "Rensink, O’Regan & Clark (1997): Ohne Lücke fällt eine Änderung fast sofort auf. Mit Lücke brauchen Menschen oft viele Bildwechsel, und Änderungen an Nebensachen werden deutlich langsamer entdeckt als Änderungen an Dingen im Mittelpunkt.",
     fragen: [
-      "Was beobachten wir? Beschreibt das Diagramm, bevor ihr es deutet.",
+      "Was beobachten wir? Beschreibt das Klassenbild, bevor ihr es deutet.",
       "Stimmt unser Ergebnis mit der Forschung überein?",
       "Was können 7 Personen zeigen – und was nicht?",
       "Welche anderen Unterschiede zwischen den Bildern könnten die Zeiten beeinflusst haben?"
@@ -56,6 +60,10 @@
 
 
   B.ds03 = {
+    zaehlen: [
+      { frage: "Blitzbild: Was stand in der Mitte?", gruppen: ["● Fassung 1", "■ Fassung 2"], opt: ["B", "13", "anderes"], danach: "● stand zwischen Buchstaben, ■ zwischen Zahlen. Das Zeichen in der Mitte war dasselbe." },
+      { frage: "Welchen Text habt ihr schneller gelesen?", opt: ["Text ohne Fehler", "Text mit Fehlern", "gleich schnell"] }
+    ],
     block: "w",
     ds: 3,
     titel: "Wie baut mein Gehirn Bilder?",
@@ -89,7 +97,7 @@
       "Was seht ihr? Vergleicht die beiden Gruppen beim Blitzbild – nur beschreiben.",
       "Wie lässt sich der Unterschied erklären? Was hat das mit Vorwissen zu tun?",
       "Warum war es wichtig, dass die Gruppen zufällig eingeteilt wurden?",
-      "Lesen und Kipppunkt: Was zeigen die Punkte über Unterschiede zwischen Menschen?"
+      "Lesen: Warum sind nicht alle beim selben Text schneller?"
     ],
     beispiel: function () {
       var rows = [["L", "b", 128, 132, 151], ["Z", "d", 140, 118, 139], ["L", "b", 0, 145, 160], ["Z", "d", 115, 126, 141], ["L", "b", 162, 110, 127], ["Z", "b", 131, 139, 158], ["Z", "d", 150, 122, 133]];
@@ -99,6 +107,10 @@
 
 
   B.ds04 = {
+    zaehlen: [
+      { frage: "Wie viele der 3 Trickkarten habt ihr als seltsam bemerkt?", opt: ["0 von 3", "1 von 3", "2 von 3", "3 von 3"] },
+      { frage: "Wie sympathisch wirkte die Person?", gruppen: ["Liste A", "Liste B"], opt: ["sympathisch", "mittel", "unsympathisch"], danach: "Beide Listen hatten dieselben sechs Wörter, nur in umgekehrter Reihenfolge." }
+    ],
     block: "w",
     ds: 4,
     titel: "Sehe ich, was ich erwarte?",
@@ -143,6 +155,11 @@
   };
 
   B.ds05 = {
+    zaehlen: [
+      { frage: "Punkte: Wie lagen eure Schätzungen?", gruppen: ["mit Antworten anderer", "ohne"], opt: ["zu hoch", "nah dran", "zu niedrig"], danach: "Die Antworten der anderen waren erfunden und lagen beim 1,7-Fachen." },
+      { frage: "Linien: Wie oft wart ihr richtig?", gruppen: ["mit Antworten anderer", "ohne"], opt: ["3 von 3", "2 von 3", "1 von 3", "0 von 3"] },
+      { frage: "Erst in Station 3: Wie positiv habt ihr Herrn Fotiou eingeschätzt?", gruppen: ["lächelnd", "ernst"], opt: ["eher positiv", "mittel", "eher negativ"] }
+    ],
     block: "w",
     ds: 5,
     titel: "Wie sehr beeinflussen mich andere?",
