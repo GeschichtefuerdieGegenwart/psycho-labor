@@ -38,7 +38,9 @@ Alle Seiten laufen ohne Internet. Eingaben bleiben im Browser des Geräts;
 Auf dem iPad in Safari öffnen – aus der Dateien-App läuft eine HTML-Datei nur als Vorschau.
 Ausnahme vom Offline-Betrieb: Das Video in DS 5 lädt erst nach Antippen von YouTube und braucht dann Internet.
 
-Neu in dieser Fassung (2.2): zu jedem Inhalt eine Geschichte von Jorge Bucay.
+Neu in dieser Fassung (2.3): Stunde 3 beginnt und endet mit derselben Frage, dazwischen helfen
+  ein zweiter Versuch und Hilfen, die erst nach der eigenen Antwort kommen.
+Schon in Fassung 2.2: zu jedem Inhalt eine Geschichte von Jorge Bucay.
   Stunde 2: Linsen – Kontinuum der Regulation
   Stunde 4: Die taube Ehefrau – internal oder external
   Stunde 5: Der wahre Wert des Rings – Vergleiche und Bezugsrahmen
