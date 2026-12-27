@@ -1,8 +1,8 @@
-/* Rendert die beiden Filme aus ihren Bühnen (jede Bewegung ist eine Funktion der Filmzeit: seek(t)).
+/* Rendert den Film aus seiner Bühne (jede Bewegung ist eine Funktion der Filmzeit: seek(t)).
    Aufruf aus dem Hauptordner, ein HTTP-Server muss dort laufen (python3 -m http.server 8123):
      node tools/film/rendern.js zielspiel 36 bilder/     → 30 Bilder je Sekunde als JPEG
      ffmpeg -framerate 30 -i bilder/f%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart assets/film/zielspiel.mp4
-   unfallfilm (6.3 Sekunden) braucht zusätzlich three@0.170.0: npm install three@0.170.0 in tools/film/. */
+*/
 const { chromium } = require("playwright"), fs = require("fs");
 (async () => {
   const [name, dauer, ziel] = process.argv.slice(2);

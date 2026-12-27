@@ -220,6 +220,6 @@ Keiner dieser Bausteine sperrt etwas, alte Stände bleiben gültig (`S.eigen.tei
 
 Wahrnehmung DS 2–5: Stimmkarten (`assets/stimmkarte.js`) und Zählen auf `auswertung.html` statt QR-Vergleich. In DS 4 und 5 stehen die Karten erst in der Auflösung. Behoben: DS 4 brach ab, wenn die Seite in der Auflösung neu geladen wurde.
 
-Entwurf für den Block Gedächtnis: `entwurf/unfallfilm/` (Versuch nach Loftus & Palmer 1974), von keiner Seite verlinkt und nicht im Moodle-Paket.
+Entwurf für den Block Gedächtnis: `entwurf/autounfall/` (Versuch nach Loftus & Palmer 1974, mit dem bisher genutzten YouTube-Film am Board), von keiner Seite verlinkt und nicht im Moodle-Paket.
 
-Filme: Bühnen und Render-Skript in `tools/film/`. Prüfen: `node tests/bewegung.js`.
+Film: Bühne und Render-Skript in `tools/film/`. Prüfen: `node tests/bewegung.js`.

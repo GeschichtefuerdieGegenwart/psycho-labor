@@ -36,9 +36,9 @@ Interaktive Selbstversuche und Modelle für das Wahlfach Psychologie (J2) – �
 | `assets/gegenwart/` | Bausteine aus dem Designsystem Gegenwart (Wahl, Balken, Bewegung), in Psycho-Labor-Farben |
 | `assets/gegenwart/tokens.css`, `bundle.css`, `bundle.js` | Designsystem Gegenwart (Tokens, Bausteine), genutzt vom Block Motivation |
 | `assets/fonts/` | Schriften des Designsystems (lokal, Lizenzen in `LIZENZ.md`) |
-| `assets/stimmkarte.js` | Stimmkarten zum Hochhalten (DS 2–5, Unfallfilm) |
+| `assets/stimmkarte.js` | Stimmkarten zum Hochhalten (DS 2–5, Autounfall) |
 | `assets/film/` | Film zum Ablauf des Zielspiels; Bühne und Render-Skript in `tools/film/` |
-| `entwurf/unfallfilm/` | Entwurf für den Block Gedächtnis, nicht verlinkt (`node tools/inline.js entwurf/unfallfilm/src/index.html`) |
+| `entwurf/autounfall/` | Entwurf für den Block Gedächtnis, nicht verlinkt (`node tools/inline.js entwurf/autounfall/src/index.html`) |
 | `assets/qrcode.js` | QR-Code-Erzeugung (Kazuhiko Arase, MIT-Lizenz), seit Fassung 2.4 nicht mehr genutzt |
 
 Alle Bilder sind selbst gezeichnet (SVG), auch Herr Fotiou (zwei Zeichnungen ab DS 5, Fassung 2). Fotos aus dem Unterrichtsmaterial stehen nur in älteren Folien, nicht im Labor.

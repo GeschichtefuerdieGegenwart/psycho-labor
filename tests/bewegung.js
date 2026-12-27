@@ -1,4 +1,4 @@
-/* Fassung 2.4: Fisch, Grund, Rubikon, Film, Stimmkarten, Zählen am Board, Unfallfilm.
+/* Fassung 2.4: Fisch, Grund, Rubikon, Film, Stimmkarten, Zählen am Board, Autounfall.
    Aufruf: NODE_PATH=… node tests/bewegung.js [Ordner] [Bilderordner] */
 const { chromium } = require("playwright"), path = require("path"), fs = require("fs");
 const W = path.resolve(process.argv[2] || path.join(__dirname, "..")), BILD = process.argv[3], EINZELN = fs.existsSync(W + "/entwurf") ;
@@ -70,12 +70,11 @@ let gut = 0, schlecht = 0; const ok = (n, w) => { w ? gut++ : (schlecht++, conso
 
   // Unfallfilm
   if (EINZELN) for (const g of ["1", "2"]) {
-    p = await seite("entwurf/unfallfilm/index.html"); const aktiv = () => p.locator(".step.active").innerText();
+    p = await seite("entwurf/autounfall/index.html"); const aktiv = () => p.locator(".step.active").innerText();
     ok("Ankündigung", /Nicht alle bekommen genau dasselbe/.test(await aktiv())); await p.click(`[data-wahl=g] [data-v="${g}"]`); await p.click("#w1");
-    ok("Film wartet auf den Knopf", await p.locator("#film").evaluate(v => v.paused)); 
-    if (await p.locator("#film").evaluate(v => v.canPlayType('video/mp4; codecs="avc1.64001F"')) === "") console.log("Hinweis: Dieser Browser spielt kein H.264, Film-Ende wird gestellt.");
-    await p.locator("#film").evaluate(v => v.dispatchEvent(new Event("ended"))); ok("nur einmal", await p.locator("#start").isHidden()); await p.click("#w2");
-    const wort = g === "1" ? /zusammenkrachten/ : /sich berührten/; ok("Wort Gruppe " + g, wort.test(await aktiv()) && !(g === "1" ? /berührten/ : /krachten/).test(await aktiv()));
+    ok("lädt nichts von selbst", await p.locator("iframe,video").count() === 0);
+    await p.click("#w2");
+    const wort = g === "1" ? /aufeinander krachten/ : /sich berührten/; ok("Wort Gruppe " + g, wort.test(await aktiv()) && !(g === "1" ? /berührten/ : /krachten/).test(await aktiv()));
     ok("leer gesperrt", await p.locator("#w3").isDisabled()); await p.fill("#tempo", g === "1" ? "50" : "35"); await p.reload(); ok("Stand bleibt", await p.inputValue("#tempo") === (g === "1" ? "50" : "35")); await p.click("#w3");
     for (const f of ["farbe", "baum", "glas", "ampel"]) await p.locator(`[data-wahl="a.${f}"] .choice`).first().click(); await p.click("#w4"); ok("wartet ohne Verrat", !/Wort|Glas/.test(await aktiv())); await p.click("#w5");
     await karte(p, "unfall" + g, new RegExp("Gruppe " + g + ": " + (g === "1" ? 50 : 35)));

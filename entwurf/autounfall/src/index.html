@@ -7,7 +7,6 @@
 <title>Was hast du gesehen? – Psycho-Labor (Entwurf)</title>
 <link rel="stylesheet" href="../../../assets/lab.css">
 <style>
-  video { width: 100%; display: block; border-radius: 14px; background: #cfe0de; }
   .btn { min-height: 48px; } summary { min-height: 44px; cursor: pointer; font-weight: 700; padding-top: 10px; }
   .frage { border: 0; padding: 0; margin: 0 0 22px; } .frage legend { font-weight: 700; font-size: 20px; padding: 0; }
   .zwei { display: flex; gap: 12px; flex-wrap: wrap; } .zwei .choice { flex: 1; min-width: 140px; text-align: center; min-height: 52px; }
@@ -28,7 +27,7 @@
   <h1 tabindex="-1">Was hast du gesehen?</h1>
   <p class="lead">Du siehst gleich einen kurzen Film und beantwortest danach ein paar Fragen dazu.</p>
   <div class="card accent"><h3>Bevor es losgeht</h3><ul>
-    <li>Im Film stoßen zwei Autos in langsamer Fahrt zusammen. Es sind Modellautos, keine Menschen sind zu sehen. <strong>Wenn du das nicht sehen möchtest, sag es – du kannst vorne beim Zählen helfen.</strong></li>
+    <li>Der Film zeigt einen <strong>echten Autounfall</strong>, aufgenommen von einer Kamera an der Straße. Zwei Autos stoßen zusammen, Verletzte sind nicht zu sehen. <strong>Wenn du das nicht sehen möchtest, sag es – du kannst vorne beim Zählen helfen.</strong></li>
     <li>Nicht alle bekommen genau dasselbe. Was sich unterscheidet, erfährst du noch in dieser Stunde vollständig.</li>
     <li>Schau nicht auf andere Tablets und sprich erst nach den Fragen darüber.</li>
     <li>Es ist kein Test. Über einzelne Personen sagt das Ergebnis nichts.</li></ul></div>
@@ -37,11 +36,15 @@
 </section>
 
 <section class="step" id="s-2">
-  <h1 tabindex="-1">Der Film</h1>
-  <p>Der Film dauert sechs Sekunden, hat keinen Ton und läuft <strong>nur einmal</strong>. Starte ihn, wenn du bereit bist.</p>
-  <video id="film" src="unfall.mp4" playsinline muted preload="auto" disablepictureinpicture aria-label="Stummer Film: Ein rotes und ein blaues Modellauto fahren auf eine Kreuzung zu und stoßen dort zusammen."></video>
-  <p id="film-status" role="status"></p>
-  <div class="actions"><button class="btn big" id="start">Film starten</button><button class="btn" id="w2" hidden>Weiter zu den Fragen</button></div>
+  <h1 tabindex="-1">Schau nach vorne</h1>
+  <p class="lead">Der Film läuft vorne am Board, <strong>nur einmal</strong> und ohne Ton. Er dauert 13 Sekunden.</p>
+  <p>Sprich danach nicht darüber. Tippe erst auf Weiter, wenn der Film zu Ende ist.</p>
+  <div class="actions"><button class="btn" id="w2">Der Film ist zu Ende: weiter</button></div>
+  <details class="card" style="margin-top:36px"><summary>Für die Lehrkraft: Film am Board zeigen</summary>
+    <p>Der Film kommt von YouTube. Erst wenn Sie ihn starten, überträgt dieses Gerät Daten an YouTube. Er läuft sofort los und verschwindet am Ende. Der Titel (»Loftus replication …«) ist am Anfang kurz zu sehen. Proben Sie einmal vorher, ob Werbung kommt.</p>
+    <div id="buehne"></div>
+    <div class="actions"><button class="btn" id="laden">Film starten</button><button class="btn secondary" id="zu" hidden>Film ausblenden</button></div>
+    <p class="small">Lädt er hier nicht: <a href="https://www.youtube.com/watch?v=2QQPOKMOzG0" target="_blank" rel="noopener">Film auf YouTube öffnen</a> (»Loftus replication car crash video«, Kate Morgan, 2017).</p></details>
 </section>
 
 <section class="step" id="s-3">
@@ -69,8 +72,8 @@
   <span class="kicker">Auflösung</span>
   <h1 tabindex="-1">Ein einziges Wort war anders</h1>
   <p>Alle haben denselben Film gesehen. Nur in Frage 1 stand ein anderes Verb:</p>
-  <div class="grid2"><div class="card"><h3>Gruppe 1</h3><p>Wie schnell fuhren die Autos, als sie <strong>zusammenkrachten</strong>?</p></div><div class="card"><h3>Gruppe 2</h3><p>Wie schnell fuhren die Autos, als sie <strong>sich berührten</strong>?</p></div></div>
-  <div class="card gold"><h3>Was im Film wirklich war</h3><p style="margin:0">Beide Autos fahren im Modell genau <strong>30 km/h</strong>. <strong>Zerbrochenes Glas gibt es im Film nicht</strong>, eine Ampel auch nicht. Bäume stehen am Straßenrand.</p></div>
+  <div class="grid2"><div class="card"><h3>Gruppe 1</h3><p>Wie schnell fuhren die Autos, als sie <strong>aufeinander krachten</strong>?</p></div><div class="card"><h3>Gruppe 2</h3><p>Wie schnell fuhren die Autos, als sie <strong>sich berührten</strong>?</p></div></div>
+  <div class="card gold"><h3>Was im Film wirklich war</h3><p style="margin:0"><strong>Zerbrochenes Glas ist im Film nicht zu erkennen</strong>, eine Ampel auch nicht. Bäume stehen am Straßenrand. Wie schnell die Autos wirklich fuhren, wissen wir nicht. Darum vergleichen wir nur die Gruppen miteinander.</p></div>
   <div id="karten"></div>
   <details class="card" id="board"><summary>Für das Board: Klassenbild eintippen</summary>
     <p>Erst Gruppe 1, dann Gruppe 2: Alle halten ihre Stimmkarte hoch. Tippe die geschätzten Zahlen mit Leerzeichen dazwischen ein.</p>
@@ -85,9 +88,9 @@
   <h1 tabindex="-1">Loftus und Palmer (1974)</h1>
   <p><strong>Versuch 1:</strong> 45 Studierende sahen Filme von Autounfällen. Die Frage nach dem Tempo enthielt je nach Gruppe ein anderes Verb.</p>
   <div class="card tab"><table><thead><tr><th>Verb in der Frage</th><th>geschätztes Tempo im Mittel</th></tr></thead><tbody>
-    <tr><td>zusammenkrachen (smashed)</td><td>40,8 mph ≈ 66 km/h</td></tr><tr><td>zusammenprallen (collided)</td><td>39,3 mph ≈ 63 km/h</td></tr><tr><td>anstoßen (bumped)</td><td>38,1 mph ≈ 61 km/h</td></tr><tr><td>treffen (hit)</td><td>34,0 mph ≈ 55 km/h</td></tr><tr><td>sich berühren (contacted)</td><td>31,8 mph ≈ 51 km/h</td></tr></tbody></table></div>
+    <tr><td>aufeinander krachen (smashed)</td><td>40,8 mph ≈ 66 km/h</td></tr><tr><td>kollidieren (collided)</td><td>39,3 mph ≈ 63 km/h</td></tr><tr><td>aufeinander stoßen (bumped)</td><td>38,1 mph ≈ 61 km/h</td></tr><tr><td>aufeinander treffen (hit)</td><td>34,0 mph ≈ 55 km/h</td></tr><tr><td>sich berühren (contacted)</td><td>31,8 mph ≈ 51 km/h</td></tr></tbody></table></div>
   <p><strong>Versuch 2:</strong> 150 Studierende. Eine Woche nach dem Film kam die Frage: »Hast du zerbrochenes Glas gesehen?« Es gab keins.</p>
-  <div class="card tab"><table><thead><tr><th>Frage eine Woche vorher</th><th>»Ja, Glas gesehen«</th></tr></thead><tbody><tr><td>mit »zusammenkrachen«</td><td>16 von 50</td></tr><tr><td>mit »treffen«</td><td>7 von 50</td></tr><tr><td>keine Frage nach dem Tempo</td><td>6 von 50</td></tr></tbody></table></div>
+  <div class="card tab"><table><thead><tr><th>Frage eine Woche vorher</th><th>»Ja, Glas gesehen«</th></tr></thead><tbody><tr><td>mit »aufeinander krachen«</td><td>16 von 50</td></tr><tr><td>mit »aufeinander treffen«</td><td>7 von 50</td></tr><tr><td>keine Frage nach dem Tempo</td><td>6 von 50</td></tr></tbody></table></div>
   <p class="small">Belegte Quelle: Loftus, E. F. & Palmer, J. C. (1974). Reconstruction of automobile destruction. Journal of Verbal Learning and Verbal Behavior, 13, 585–589. Verben übersetzt, km/h umgerechnet und gerundet.</p>
   <div class="actions"><button class="btn secondary" data-prev>Zurück</button><button class="btn" data-next>Was heißt das?</button></div>
 </section>
@@ -99,7 +102,7 @@
   <label for="grund" style="font-weight:700">Begründe mit Versuch 2 (mindestens fünf Wörter):</label>
   <textarea id="grund" maxlength="400" placeholder="Ich finde … überzeugender, weil …"></textarea>
   <div id="deutung" aria-live="polite"></div>
-  <div class="card" id="grenzen" hidden><h3>Was unser Versuch nicht zeigt</h3><ul style="margin:0"><li>Wir sind wenige, und wir haben sofort gefragt, nicht nach einer Woche.</li><li>Der Film ist ein Modell. Wer einen echten Unfall miterlebt, ist aufgeregt und selbst betroffen.</li><li>Ein Unterschied zwischen den Gruppen kann auch Zufall sein.</li></ul>
+  <div class="card" id="grenzen" hidden><h3>Was unser Versuch nicht zeigt</h3><ul style="margin:0"><li>Wir sind wenige, und wir haben sofort gefragt, nicht nach einer Woche.</li><li>Wir haben nur einen Film gesehen. Wer einen Unfall selbst miterlebt, ist aufgeregt und betroffen.</li><li>Ein Unterschied zwischen den Gruppen kann auch Zufall sein.</li></ul>
     <p style="margin:14px 0 0"><strong>Für das Gespräch:</strong> Was folgt daraus für die Frage, wie man Zeuginnen und Zeugen befragt?</p></div>
   <div class="actions"><button class="btn secondary" data-prev>Zurück</button><button class="btn secondary" id="weg">Eingaben löschen …</button><span id="sicher" hidden><button class="btn warm" id="ja">Ja, alles löschen</button> <button class="btn secondary" id="nein">Abbrechen</button></span></div>
 </section>
@@ -109,10 +112,10 @@
 <script>
 (function () {
   "use strict";
-  var Lab = window.Lab, $ = Lab.$, $$ = Lab.$$, KEY = "unfallfilm:v1";
+  var Lab = window.Lab, $ = Lab.$, $$ = Lab.$$, KEY = "autounfall:v1";
   var st = Lab.load(KEY, null) || { s: 0, a: {} }, board = Lab.load(KEY + ":board", null) || { t: ["", ""], g: [0, 0, 0, 0] };
   /* Die Frage nach dem Glas steht zwischen Füllfragen, damit sie nicht auffällt. */
-  var FRAGEN = [["farbe", "Welche Farbe hatte das Auto, das von links kam?", ["rot", "blau"]], ["baum", "Hast du Bäume gesehen?", ["ja", "nein"]], ["glas", "Hast du zerbrochenes Glas gesehen?", ["ja", "nein"]], ["ampel", "Hast du eine Ampel gesehen?", ["ja", "nein"]]];
+  var FRAGEN = [["farbe", "Welche Farbe hatte das Auto, das von rechts kam?", ["hell", "dunkel"]], ["baum", "Hast du Bäume gesehen?", ["ja", "nein"]], ["glas", "Hast du zerbrochenes Glas gesehen?", ["ja", "nein"]], ["ampel", "Hast du eine Ampel gesehen?", ["ja", "nein"]]];
   function save() { Lab.save(KEY, st); }
   function worte(t) { return (t || "").trim().split(/\s+/).filter(Boolean).length; }
   $("#fragen").innerHTML = FRAGEN.map(function (f) { return '<fieldset class="frage"><legend>' + f[1] + '</legend><div class="zwei choices" data-wahl="a.' + f[0] + '">' + f[2].map(function (o) { return '<button type="button" class="choice" data-v="' + o + '">' + o + "</button>"; }).join("") + "</div></fieldset>"; }).join("");
@@ -120,11 +123,11 @@
   function malen() {
     $$("[data-wahl]").forEach(function (w) { var v = wert(w.getAttribute("data-wahl")); $$(".choice", w).forEach(function (b) { var an = b.getAttribute("data-v") === v; b.classList.toggle("selected", an); b.setAttribute("aria-pressed", an); }); });
     $("#w1").disabled = !st.g;
-    $("#tempo-frage").textContent = "Wie schnell fuhren die Autos, als sie " + (st.g === "2" ? "sich berührten" : "zusammenkrachten") + "?";
+    $("#tempo-frage").textContent = "Wie schnell fuhren die Autos, als sie " + (st.g === "2" ? "sich berührten" : "aufeinander krachten") + "?";
     $("#w3").disabled = !(st.tempo >= 1 && st.tempo <= 200);
     $("#w4").disabled = FRAGEN.some(function (f) { return !st.a[f[0]]; });
     var fertig = st.e && worte(st.grund) >= 5;
-    $("#deutung").innerHTML = fertig ? '<div class="card accent"><h3>Beide Erklärungen sind im Gespräch</h3><p>' + (st.e === "a" ? "Dafür spricht: Bei einer Schätzung sind viele unsicher, und das Wort gibt eine Richtung vor. Dagegen spricht Versuch 2: Eine Woche später ging es nicht mehr um das Tempo, sondern um Glas – und das kam nach »zusammenkrachen« öfter vor." : "Dafür spricht Versuch 2: Das Glas passt zu einem heftigen Unfall, und es tauchte erst eine Woche später in den Antworten auf. Vorsicht: Auch in dieser Gruppe sagten die meisten richtig, dass sie kein Glas gesehen haben.") + '</p><p style="margin:0">Loftus und Palmer deuten es so: Was wir sehen und was wir danach erfahren, verschmilzt mit der Zeit zu einer Erinnerung. Das ist eine Deutung ihrer Ergebnisse.</p></div>' : "";
+    $("#deutung").innerHTML = fertig ? '<div class="card accent"><h3>Beide Erklärungen sind im Gespräch</h3><p>' + (st.e === "a" ? "Dafür spricht: Bei einer Schätzung sind viele unsicher, und das Wort gibt eine Richtung vor. Dagegen spricht Versuch 2: Eine Woche später ging es nicht mehr um das Tempo, sondern um Glas – und das kam nach »aufeinander krachen« öfter vor." : "Dafür spricht Versuch 2: Das Glas passt zu einem heftigen Unfall, und es tauchte erst eine Woche später in den Antworten auf. Vorsicht: Auch in dieser Gruppe sagten die meisten richtig, dass sie kein Glas gesehen haben.") + '</p><p style="margin:0">Loftus und Palmer deuten es so: Was wir sehen und was wir danach erfahren, verschmilzt mit der Zeit zu einer Erinnerung. Das ist eine Deutung ihrer Ergebnisse.</p></div>' : "";
     $("#grenzen").hidden = !fertig;
   }
   document.addEventListener("click", function (e) {
@@ -139,20 +142,28 @@
   var bereit = false;
   var steps = new Lab.Steps({ onShow: function (id, i) {
     if (bereit) { st.s = i; save(); }
-    if (id === "s-2") filmstand();
     if (id === "s-6") {
       Lab.stimmkarten($("#karten"), [{ frage: "Welches Tempo hast du geschätzt?", antwort: st.tempo ? "Gruppe " + st.g + ": " + st.tempo + " km/h" : "" }, { frage: "Hast du zerbrochenes Glas gesehen?", antwort: st.a.glas ? "Gruppe " + st.g + ": " + st.a.glas : "" }]);
     }
     var h = $(".step.active h1"); if (h && bereit) h.focus({ preventScroll: true });
   } });
 
-  /* Der Film läuft einmal; nach einem Neuladen mitten im Film darf er noch einmal starten. */
-  var film = $("#film");
-  function filmstand() { $("#start").hidden = !!st.film; $("#w2").hidden = !st.film; $("#film-status").textContent = st.film ? "Der Film ist gelaufen." : ""; }
-  $("#start").addEventListener("click", function () { this.disabled = true; var k = this; Promise.resolve(film.play()).catch(function () { k.disabled = false; kaputt(); }); });
-  film.addEventListener("ended", function () { st.film = 1; save(); filmstand(); $("#w2").focus(); });
-  function kaputt() { $("#film-status").innerHTML = "<strong>Der Film lässt sich nicht abspielen.</strong> Sag deiner Lehrkraft Bescheid. Sie kann ihn vorne zeigen."; $("#w2").hidden = false; }
-  film.addEventListener("error", kaputt);
+  /* Sofort starten: Das Vorschaubild von YouTube zeigt schon den Zusammenstoß.
+     Film nur auf dem Gerät der Lehrkraft und erst nach Antippen laden; am Ende verschwindet er samt Vorschlägen. */
+  function filmWeg() { $("#buehne").innerHTML = ""; $("#zu").hidden = true; $("#laden").hidden = false; }
+  $("#laden").addEventListener("click", function () {
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/2QQPOKMOzG0?autoplay=1&controls=0&rel=0&mute=1&playsinline=1&enablejsapi=1&iv_load_policy=3&cc_load_policy=0";
+    f.title = "Film: Autounfall an einer Einmündung, ohne Ton"; f.allow = "autoplay; fullscreen"; f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.style.cssText = "width:100%;aspect-ratio:16/9;border:0;border-radius:14px;display:block";
+    f.addEventListener("load", function () { f.contentWindow.postMessage('{"event":"listening","id":1}', "https://www.youtube-nocookie.com"); });
+    $("#buehne").appendChild(f); this.hidden = true; $("#zu").hidden = false;
+  });
+  $("#zu").addEventListener("click", filmWeg);
+  window.addEventListener("message", function (e) {
+    if (e.origin !== "https://www.youtube-nocookie.com") return;
+    try { var d = JSON.parse(e.data); if ((d.info && d.info.playerState === 0) || (d.event === "onStateChange" && d.info === 0)) filmWeg(); } catch (x) { /* andere Nachricht */ }
+  });
   [1, 2, 3, 4, 5].forEach(function (i) { $("#w" + i).addEventListener("click", function () { steps.show(i); }); });
 
   /* Board */
