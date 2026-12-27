@@ -1,6 +1,6 @@
-# Einheit Motivation (DS 6–11) · Fassung 2.2
+# Einheit Motivation (DS 6–11) · Fassung 2.3
 
-Stand: 28. November 2026 · Fassung 2.2 »Eine Geschichte je Inhalt« auf Branch `geschichten-je-inhalt` (Fassung 2.1 vom 17. November auf `motivation-einheit`) · löst Fassung 1 (`docs/motivation-block.md`) ab
+Stand: 27. Dezember 2026 · Fassung 2.3 »Probelauf Stunde 3« auf Branch `probelauf-stunde-3` (Fassung 2.2 »Eine Geschichte je Inhalt« vom 28. November auf `geschichten-je-inhalt`, Fassung 2.1 vom 17. November auf `motivation-einheit`) · löst Fassung 1 (`docs/motivation-block.md`) ab
 
 Leitfrage der Einheit: **Was treibt mich an – und was bremst mich?**
 
@@ -90,7 +90,7 @@ Zeitdiagnose am vollen Stand (alle Aufträge aufgedeckt, alle Rückmeldungen sic
 | --- | --- | --- | --- | --- |
 | 1 | 7 Aufträge, 80 Min. + Start und Zusammenfassung | 3 170 | 47 Min. | 33 Min. |
 | 2 | 10 Aufträge, 90 Min. (Fassung 2.2: +6 für Linsen) | 4 240 | 55 Min. | 35 Min. |
-| 3 | 7 Aufträge, 80 Min. | 3 320 | 44 Min. | 36 Min. (Zielspiel 15 Min.) |
+| 3 | 7 Aufträge, 81 Min. (Fassung 2.3, vorher 80) | 3 480 | 45 Min. (ein Versuch in Auftrag 7), 49 Min. (längster Weg) | 36 bis 32 Min. (Zielspiel 15 Min.) |
 | 4 | 8 Aufträge, 81 Min. (Fassung 2.2: +7 für Die taube Ehefrau) | 3 260 | 44 Min. | 37 Min. |
 | 5 | 9 Aufträge, 85 Min. (Fassung 2.2: +7 für den Ring) | 3 610 | 49 Min. | 36 Min. |
 | 6 | 7 Aufträge, 76 Min. | 2 630 | 35 Min. | 41 Min. |
@@ -129,6 +129,33 @@ Auftrag der Lehrkraft: zu jedem Inhalt die passende Geschichte, nur Gesichertes,
 **Gespeicherter Stand:** neue Wahl-IDs li1, li2, te1, te2, ri1, ri2 im selben Schlüssel `psycholabor:motivation:v2`. Durch die neuen Aufträge verschieben sich die Nummern (Stunde 2 ab 8, Stunde 4 ab 5, Stunde 5 ab 6), die IDs bleiben. Neu im Kern: Ein Auftrag, an dem schon gearbeitet wurde, bleibt offen, auch wenn davor ein neuer Auftrag steht (geprüft mit altem Stand in Stunde 4).
 
 **Prüfung gelaufen:** Register und Nummern · keine Rückmeldung vor dem Festlegen, danach sichtbar · Übersetzungstabellen mit »zu: Inhalt« · fünf Breiten (1440, 1180, 820, 768, 390 px) ohne Überlauf, keine Schrift unter 16 px, kein Ziel unter 44 px · Seitenzahlen gegen Fassung 2.1 · Konsole ohne Fehler · Moodle-Paket entpackt per `file://`: alle 14 Seiten laden, Schriften geladen, keine Anfragen nach außen. **Nicht gelaufen:** echtes iPad, VoiceOver, Upload in Moodle, Kontrastmessung (keine neuen Farben).
+
+## Fassung 2.3: Probelauf Stunde 3 (27. Dezember 2026)
+
+Stunde 3 erprobt sechs Schichten eines digitalen Blattes: Form und Inhalt · Lenkung · Differenzierung · Responsivität · KI im Blatt · Raum für persönliche Interaktion. Geändert ist nur `src/motivation/ds08.js`; der Kern und die sechs anderen Seiten bleiben, wie sie sind. Die neuen Texte sind Vorschläge und noch nicht im Unterricht erprobt.
+
+| Auftrag | Was neu ist | Planzeit |
+| --- | --- | --- |
+| 1 | Erste Antwort: »Dieselbe Belohnung, zwei Jugendliche – bei wem bewirkt sie mehr?« Josef und Timo sind ausgedacht. | 4 → 6 |
+| 4 | »Und du?« nur für Schnelle | 20 → 17 |
+| 6 | Die Verbindung wird vorne gesprochen statt am Gerät gelegt | 7 → 6 |
+| 7 | Schleuse · Kurzantwort mit zweitem Versuch · Weiche · kürzere Schreibaufgabe · Rückblick auf die Wurflinie nur für Schnelle | 12 → 15 |
+
+Mit Start und Zusammenfassung sind es 89 Minuten (vorher 88).
+
+**Ausnahme zur Verbindung:** Zu jeder Stunde gehört eine begründete Verbindung am Gerät – nur in Stunde 3 nicht. Auf der Einheitsseite fehlt dann die Zeile für Stunde 3. Eine früher festgelegte Verbindung bleibt dort stehen; in der Zusammenfassung und der Lernmappe von Stunde 3 erscheint sie nicht mehr.
+
+**Drei eigene Bausteine** (`typ: "eigen"`, Stand in `S.eigen`, derselbe Speicherschlüssel):
+
+- **Schleuse nach Kriterium** (`eigen.mal`): öffnet bei richtiger Antwort. Nach zwei Fehlversuchen kommt ein leichterer Zwischenschritt, der immer weiterführt. Nur »Prüfen« zählt als Versuch. Wer in Auftrag 7 schon gearbeitet hat, sieht keine Schleuse.
+- **Kurzantwort** (`eigen.kurz`): antworten → prüfen → Rückmeldung → zweiter Versuch → Erwartung aufdecken → selbst vergleichen (»hatte ich · teilweise · fehlt«). Das Gerät erklärt die Auswahl; in der Begründung sucht es nur die Wörter »Erwartung« und »Wert« und sagt das dazu. Hilfe kommt erst nach dem ersten Versuch, Sprosse für Sprosse.
+- **Weiche** (`eigen.weiche`): schlägt einen Zugang vor und tippt ihn an; gewählt und gewechselt wird im Schreibbaustein. Der Weg steht in keinem Druck.
+
+**Marke »ohne KI«** neben den Minuten jedes Auftrags, ein Satz Grund auf dem Deckblatt.
+
+**Zeit am Gerät, gemessen:** Auftrag 1: 2,6 · 2: 7,1 · 3: 4,3 · 4: 6,4 · 5: 7,7 · 6: 4,4 Minuten. Auftrag 7: 12,1 Minuten mit einem Versuch, 15,4 Minuten mit zwei Versuchen ohne Hilfen, 16,3 Minuten auf dem längsten Weg (alles falsch, alle Hilfen). Zugeklappte Hilfen zählen nicht mit. Mit zwei Versuchen ist die Planzeit von 15 Minuten also knapp. **K5** zur Auswahl: »Was hilft Josef nach dem Modell am meisten?« in Auftrag 4 vorne besprechen statt am Gerät und zwei Minuten von Auftrag 4 zu Auftrag 7 geben; die Summe bleibt.
+
+**Prüfung:** `node tests/ds08-probelauf.js` (Playwright mit Chromium): Durchläufe mit richtigen und mit falschen Antworten, nichts verrät sich vor dem Prüfen, Neuladen und Tür in jedem Schritt, alter Stand aus Fassung 2.2, Löschen, Tafelmodus, Lernmappe vier Seiten, sechs Bildschirmgrößen, Zeit. **Nicht gelaufen:** echtes iPad mit Safari, VoiceOver, Upload in Moodle.
 
 ## Moodle-Datei
 

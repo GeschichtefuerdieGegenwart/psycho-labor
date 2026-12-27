@@ -1669,7 +1669,8 @@ window.EINHEIT = (function () {
 <script>
 /* eingebettet: ds08.js */
 /* Stunde 3 · Wann lohnt sich Anstrengung? – nach M6 (Eccles), dazu Leistungsmotivation (Hoppe, Atkinson).
-   Das Zielspiel (Papierkorbwurf) ist analog; die Seite hält nur Wahl und Ergebnis fest. */
+   Das Zielspiel (Papierkorbwurf) ist analog; die Seite hält nur Wahl und Ergebnis fest.
+   Fassung 2.3: erste und letzte Antwort zur selben Frage, Schleuse, Kurzantwort mit zweitem Versuch, Weiche (Auftrag 1 und 7). */
 (function () {
   "use strict";
   var E = window.EINHEIT;
@@ -1840,20 +1841,210 @@ window.EINHEIT = (function () {
     }
   };
 
+  /* ---------- Auftrag 7: Schleuse, Kurzantwort, Weiche (Fassung 2.3) ----------
+     Eigene Bausteine, damit der gemeinsame Kern unberührt bleibt. Jeder baut sich ganz aus S.eigen wieder auf. */
+  function option(name, wert, text, an, zu) { return '<label class="g-option"><input type="radio" name="' + name + '" value="' + wert + '"' + (an ? " checked" : "") + (zu ? " disabled" : "") + "><span>" + esc(text) + "</span></label>"; }
+  /* Der Fokus springt auf das Neue; der Abstand hält es unter dem Kopf und der Leiste frei */
+  function hin(k) { if (!k) return; k.setAttribute("tabindex", "-1"); k.style.scrollMarginTop = "150px"; k.focus(); }
+  /* Eigene Arbeit in Auftrag 7 aus einer früheren Fassung: Sie darf nie hinter einem neuen Baustein verschwinden */
+  function alteArbeit(S) { var w = S.schreiben["josef-ew"]; return !!((w && (w.fest || String(w.text || "").trim())) || S.fest["linie-jetzt"]); }
+
+  /* Schleuse »nach Kriterium«: zwei Versuche, dann ein leichterer Zwischenschritt – nie eine Sackgasse */
+  var MAL = ["zehn, beides zusammengezählt", "fünf, die Mitte", "null"];
+  var schleuse = {
+    typ: "eigen", druck: false,
+    erledigt: function (S) { var m = S.eigen.mal, k = S.eigen.kurz; return !!((m && m.ok) || (k && k.p) || alteArbeit(S)); },
+    bauen: function (c) {
+      var S = c.S, M = S.eigen.mal || (S.eigen.mal = { v: 0, ok: false });
+      if (!M.ok && schleuse.erledigt(S)) return '<p class="k-klein">Dieser Auftrag ist schon offen. Du hast hier schon gearbeitet.</p>';
+      var n = c.el('<div class="k-wahl"><p>Dieser Auftrag öffnet sich, sobald du die Frage richtig beantwortet hast. Klappt es zweimal nicht, hilft dir ein Zwischenschritt. Danach geht es auf jeden Fall weiter.</p><div data-frage></div><div data-schritt style="min-width:0"></div><div aria-live="polite" data-meldung></div></div>');
+      function melden(text, fokus) { var m = c.$("[data-meldung]", n); m.innerHTML = '<div class="k-kasten k-kasten--info"><p>' + text + "</p></div>"; if (fokus) hin(m.firstElementChild); }
+      function frage() {
+        var zu = M.ok || M.v >= 2;
+        c.$("[data-frage]", n).innerHTML = "<fieldset><legend>Stell dir vor: Der Wert ist zehn, die Erwartung ist null. Wie groß ist die Motivation nach dem Modell?</legend>" + MAL.map(function (t, i) { return option("mal", i, t, M.ok && M.v < 2 && i === 2, zu); }).join("") + "</fieldset>" + (zu ? "" : '<div class="k-zeile" style="margin-top:var(--space-4)"><button type="button" class="g-knopf g-knopf--primaer" data-pruef disabled>Prüfen</button></div>');
+      }
+      function schritt(fokus) {
+        var e = M.ok ? 0 : 4;
+        c.$("[data-schritt]", n).innerHTML = '<div class="k-werkbank"><p>Zieh die Breite auf null. Die Breite ist die Erwartung, die Höhe der Wert. Wie groß ist die Fläche?</p><p><span class="k-pille k-pille--modell">Modell – Zahlen sind keine Messwerte</span></p><label>Breite: Erwartung <output data-aus></output><input type="range" min="0" max="10" step="1" value="' + e + '" data-breite' + (M.ok ? " disabled" : "") + '></label><div data-bild style="max-width:22rem;min-width:0"></div></div>';
+        function malen(b) { c.$("[data-aus]", n).textContent = b + " von 10"; c.$("[data-bild]", n).innerHTML = c.bildRahmen(rechteckSVG(b, 10), 352, "Schaubild Rechteck: Erwartung mal Wert"); }
+        malen(e);
+        c.$("[data-breite]", n).addEventListener("input", function () {
+          var b = +this.value; malen(b);
+          if (b || M.ok) return;
+          M.ok = true; this.disabled = true; c.aktualisieren(); offen(true);
+        });
+        if (fokus) hin(c.$(".k-werkbank > p", n));
+      }
+      function offen(fokus) { melden(M.v >= 2 ? "Breite null, Fläche null: Null mal zehn ergibt null. Der Auftrag ist offen." : "Null mal zehn ergibt null. Der Auftrag ist offen.", fokus); }
+      n.addEventListener("change", function (e) { var p = c.$("[data-pruef]", n); if (p && e.target.name === "mal") p.disabled = false; });
+      n.addEventListener("click", function (e) {
+        var p = e.target.closest("[data-pruef]"), w = c.$('input[name="mal"]:checked', n); if (!p || !w) return;
+        if (+w.value === 2) { M.ok = true; frage(); c.aktualisieren(); offen(true); return; }
+        M.v++; c.sichern();
+        if (M.v >= 2) { frage(); c.$("[data-meldung]", n).innerHTML = ""; schritt(true); } else hinweis(true);
+      });
+      function hinweis(fokus) { melden("Noch nicht. Zwischen Erwartung und Wert steht im Modell ein Zeichen. Welches?", fokus); }
+      frage();
+      if (M.v >= 2) schritt(false);
+      if (M.ok) offen(false); else if (M.v === 1) hinweis(false);
+      return n;
+    }
+  };
+
+  /* Kurzantwort mit zweitem Versuch. Das Gerät erklärt zur Auswahl; in der Begründung sucht es nur zwei Wörter.
+     p = wie oft geprüft; w, t = Auswahl und Begründung beider Versuche; auf = Erwartung aufgedeckt; ab = eigener Vergleich */
+  var WER = [["josef", "bei Josef"], ["timo", "bei Timo"], ["gleich", "bei beiden gleich viel"], ["keinem", "bei keinem"]];
+  function werName(w) { var r = ""; WER.forEach(function (x) { if (x[0] === w) r = x[1]; }); return r; }
+  function fachwoerter(t) { t = String(t || "").toLowerCase(); return { e: /erwar?t/.test(t), w: /\bwert/.test(t) }; }
+  var RUECK = {
+    josef: "Die Belohnung hebt den Wert. Im Modell wird der Wert mit der Erwartung malgenommen. Was erwartet Josef, was erwartet Timo?",
+    gleich: "Das käme heraus, wenn man Erwartung und Wert zusammenzählt. Im Modell wird aber malgenommen. Was erwartet Josef, was erwartet Timo?",
+    keinem: "Denkst du an den Unterminierungseffekt aus Stunde 2? Der setzt voraus, dass vorher Freude an der Sache da war. Davon steht hier bei beiden nichts. Nimm das Modell von heute: Was ändert die Belohnung für Timo, was für Josef?"
+  };
+  function rueckmeldung(w, t) {
+    if (w !== "timo") return "<p>" + RUECK[w] + "</p>";
+    var f = fachwoerter(t);
+    return "<p>" + (f.e && f.w ? "Beide Fachwörter stehen da."
+      : f.w ? "Das Wort »Erwartung« steht noch nicht da. Was glaubt Josef, was weiß Timo? Sag es mit diesem Wort."
+      : f.e ? "Das Wort »Wert« steht noch nicht da. Was ändert die Belohnung für die beiden? Sag es mit diesem Wort."
+      : "Die Wörter »Erwartung« und »Wert« stehen noch nicht da. Was glaubt Josef, was weiß Timo? Und was ändert die Belohnung? Sag es mit diesen zwei Wörtern.") +
+      '</p><p class="k-klein">Das Gerät sucht nur die zwei Wörter. Den Gedanken prüfst du gleich selbst.</p>';
+  }
+  var SPROSSEN = [
+    ["Denkanstoß", "Bei welcher der zwei Fragen ändert die Belohnung etwas: Schaffe ich das? Oder: Was ist es mir wert?"],
+    ["Prinzip", "Im Modell wird malgenommen. Ist einer der beiden Faktoren fast null, bleibt die Motivation klein."],
+    ["Ansatz", "Stell dir zwei Rechtecke vor. Josefs ist schmal, Timos ist breit. Beide werden um dasselbe Stück höher. Welche Fläche wächst mehr?"],
+    ["Lösung mit Begründung", "Bei Timo. Die Belohnung hebt bei beiden den Wert. Timo erwartet, es zu schaffen, darum wächst seine Motivation stark. Josef erwartet es nicht, darum bringt ihm mehr Wert wenig."]
+  ];
+  var IDEEN = [
+    ["wert", "Wert", "Die Belohnung hebt bei beiden den Wert: Eine bessere Note lohnt sich jetzt mehr."],
+    ["erwartung", "Erwartung", "An der Erwartung ändert die Belohnung nichts. Timo erwartet, es zu schaffen. Josef nicht."],
+    ["zusammen", "Zusammen", "Beides wirkt zusammen. Darum bringt derselbe Zuwachs an Wert bei Timo viel und bei Josef wenig."]
+  ];
+  var MINDESTENS = 5;
+  var kurzantwort = {
+    typ: "eigen",
+    erledigt: function (S) { var k = S.eigen.kurz; return !!(k && k.auf && IDEEN.every(function (x) { return k.ab[x[0]] != null; })) || alteArbeit(S); },
+    druck: function (c) { var k = c.S.eigen.kurz; if (!k || !k.p) return ""; return "<p><b>Dieselbe Belohnung, zwei Jugendliche: meine Antwort am Ende</b></p><p>" + esc(werName(k.w[k.p - 1])) + " – " + esc(k.t[k.p - 1]) + "</p>"; },
+    bauen: function (c) {
+      var S = c.S, K = S.eigen.kurz || (S.eigen.kurz = { p: 0, w: ["", ""], t: ["", ""], sprosse: 0, auf: false, ab: {} });
+      var n = c.el('<div style="display:grid;gap:var(--space-4)"><h3 style="margin:0">Dieselbe Belohnung, zwei Jugendliche</h3>' +
+        "<p style=\"margin:0\">Noch einmal der Fall vom Anfang: Josef und Timo bekommen dieselbe Belohnung versprochen, wenn ihre Mathenote besser wird. Beide hätten die Belohnung gern. Josef sagt: »Ich check es ohnehin nicht.« Timo weiß, dass er Mathe kann. Die Note war ihm bisher egal.</p>" +
+        '<div data-t="versuche" style="display:grid;gap:var(--space-3)"></div><div data-t="rueck" aria-live="polite"></div><div data-t="tun" class="k-zeile"></div><div data-t="hilfe" aria-live="polite" style="display:grid;gap:var(--space-3)"></div><div data-t="feld"></div><div data-t="erwartung" style="display:grid;gap:var(--space-4)"></div></div>');
+      function teil(t) { return c.$('[data-t="' + t + '"]', n); }
+      function gut() { var f = fachwoerter(K.t[0]); return K.p === 1 && K.w[0] === "timo" && f.e && f.w; }
+      function darfAufdecken() { return !K.auf && (K.p === 2 || gut() || c.LK); }
+      function versuch(i) { return '<div><p style="margin:0 0 6px"><b>' + (i ? "Dein zweiter Versuch: " : "Dein erster Versuch: ") + esc(werName(K.w[i])) + '</b></p><blockquote class="k-dein-text">' + esc(K.t[i]) + "</blockquote></div>"; }
+      function formular() {
+        var p = K.p;
+        return '<div class="k-wahl">' + (p ? "<h4 style=\"margin:0\">Zweiter Versuch" + (gut() ? " (freiwillig)" : "") + "</h4>" : "") + "<fieldset><legend>Bei wem bewirkt die Belohnung nach dem Modell mehr?</legend>" + WER.map(function (x) { return option("kurz-wer", x[0], x[1], K.w[p] === x[0]); }).join("") + "</fieldset>" +
+          '<p data-eigen' + (p && K.sprosse >= 4 ? "" : " hidden") + "><b>Erklär es jetzt in einem eigenen Satz.</b></p>" +
+          '<label class="k-feld"><span>Begründe mit den Wörtern Erwartung und Wert.</span><textarea rows="3" maxlength="400"></textarea><span class="k-zaehler"></span></label>' +
+          (p ? "" : '<p class="k-klein">Unsicher? Schreib, was du vermutest. Danach kannst du Hilfe holen.</p>') +
+          '<div class="k-zeile"><button type="button" class="g-knopf g-knopf--primaer" data-tu="pruefen">' + (p ? "Noch einmal prüfen" : "Prüfen") + "</button></div></div>";
+      }
+      function bereit() {
+        var z = c.$(".k-zaehler", n), b = c.$('[data-tu="pruefen"]', n); if (!b) return;
+        z.textContent = c.worte(K.t[K.p]) + " von mindestens " + MINDESTENS + " Wörtern";
+        b.disabled = !(K.w[K.p] && c.worte(K.t[K.p]) >= MINDESTENS);
+      }
+      function sprossen() {
+        teil("hilfe").innerHTML = K.p === 1 && !K.auf ? SPROSSEN.slice(0, K.sprosse).map(function (x, i) { return '<div class="k-kasten k-kasten--hilfe" data-sprosse="' + (i + 1) + '"><div class="k-kasten__kopf">Hilfe ' + (i + 1) + " · " + esc(x[0]) + "</div><p>" + esc(x[1]) + "</p></div>"; }).join("") : "";
+        var h = c.$('[data-tu="hilfe"]', n), e = c.$("[data-eigen]", n);
+        if (h) h.hidden = K.sprosse >= SPROSSEN.length;
+        if (e) e.hidden = !(K.p && K.sprosse >= 4);
+      }
+      function jugend(name, svg) { return "<div><h4>" + name + "</h4>" + c.bildRahmen(svg, 352, "Schaubild " + name + " als Rechteck, mit und ohne Belohnung") + "</div>"; }
+      function erwartung() {
+        var a = S.fest.belohnung;
+        return '<div data-neu><h4 style="margin:0">Vergleiche deine Antwort mit drei Ideen</h4></div><ul class="k-kann">' + IDEEN.map(function (x) {
+          return "<li><span><b>" + x[1] + ":</b> " + x[2] + '</span><span class="k-stufen" role="radiogroup" aria-label="Idee ' + x[1] + '">' + ["hatte ich", "teilweise", "fehlt"].map(function (s, j) { return '<label><input type="radio" name="kurz-' + x[0] + '" data-idee="' + x[0] + '" value="' + j + '"' + (K.ab[x[0]] === j ? " checked" : "") + "><span>" + s + "</span></label>"; }).join("") + "</span></li>";
+        }).join("") + '</ul><p style="margin:0"><span class="k-pille k-pille--modell">Modell – Zahlen sind keine Messwerte</span></p><div class="k-zwei">' + jugend("Josef", rechteckSVG(1, 5, true)) + jugend("Timo", rechteckSVG(8, 2, true)) + '</div><p class="k-klein" style="margin:0">Deine Zahlen für Josef in Auftrag 4 dürfen anders sein.</p>' +
+          '<div class="k-zwei"><div><h4>Am Anfang</h4>' + (a ? '<blockquote class="k-dein-text">' + esc(a) + "</blockquote>" : "<p>Am Anfang hast du nichts festgelegt.</p>") + "</div><div><h4>Jetzt</h4>" + (K.p ? '<blockquote class="k-dein-text"><b>' + esc(werName(K.w[K.p - 1])) + "</b>\n" + esc(K.t[K.p - 1]) + "</blockquote>" : "<p>Noch nichts geprüft.</p>") + "</div></div>";
+      }
+      function malen() {
+        teil("versuche").innerHTML = K.auf ? "" : (K.p > 0 ? versuch(0) : "") + (K.p > 1 ? versuch(1) : "");
+        teil("rueck").innerHTML = K.auf || !K.p ? "" : '<div class="k-kasten k-kasten--info">' + rueckmeldung(K.w[K.p - 1], K.t[K.p - 1]) + "</div>";
+        teil("tun").innerHTML = (darfAufdecken() ? '<button type="button" class="g-knopf g-knopf--primaer" data-tu="aufdecken">Erwartung aufdecken</button>' : "") + (K.p === 1 && !K.auf ? '<button type="button" class="g-knopf g-knopf--sekundaer" data-tu="hilfe">Hilfe holen</button>' : "");
+        teil("feld").innerHTML = K.auf || K.p > 1 ? "" : formular();
+        teil("erwartung").innerHTML = K.auf ? erwartung() : "";
+        /* Leere Teile ausblenden, sonst bleiben ihre Abstände stehen */
+        ["versuche", "tun", "feld", "erwartung"].forEach(function (t) { teil(t).hidden = !teil(t).innerHTML; });
+        var f = c.$("textarea", n); if (f) f.value = K.t[K.p];
+        sprossen(); bereit();
+      }
+      n.addEventListener("input", function (e) { if (e.target.tagName === "TEXTAREA" && K.p < 2 && !K.auf) { K.t[K.p] = e.target.value; c.sichern(); bereit(); } });
+      n.addEventListener("change", function (e) {
+        var i = e.target.getAttribute("data-idee");
+        if (i) { K.ab[i] = +e.target.value; c.aktualisieren(); }
+        else if (e.target.name === "kurz-wer") { K.w[K.p] = e.target.value; c.sichern(); bereit(); }
+      });
+      n.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-tu]"); if (!b || b.disabled) return;
+        var was = b.getAttribute("data-tu");
+        if (was === "pruefen") {
+          K.t[K.p] = K.t[K.p].trim();
+          if (!K.p) { K.w[1] = K.w[0]; K.t[1] = K.t[0]; }
+          K.p++; malen(); c.aktualisieren(); hin(teil("rueck").firstElementChild);
+        } else if (was === "hilfe") {
+          K.sprosse = Math.min(SPROSSEN.length, K.sprosse + 1); c.sichern(); sprossen(); hin(teil("hilfe").lastElementChild);
+        } else if (was === "aufdecken") {
+          /* Ein freiwilliger zweiter Versuch zählt, wenn er anders und lang genug ist */
+          if (K.p === 1) { K.t[1] = K.t[1].trim(); if (K.w[1] && (K.w[1] !== K.w[0] || K.t[1] !== K.t[0]) && c.worte(K.t[1]) >= MINDESTENS) K.p = 2; }
+          K.auf = true; malen(); c.aktualisieren(); hin(c.$("[data-neu]", n));
+        }
+      });
+      malen();
+      return n;
+    }
+  };
+
+  /* Weiche: schlägt einen Weg vor und tippt den vorhandenen Zugang an. Gewählt wird im Schreibbaustein, wechseln geht jederzeit. */
+  var WEGE = [
+    ["noch unsicher", "Mit Gerüst: Nimm die Hilfekarte, weiter unten über deinem Textfeld.", "karte"],
+    ["ziemlich sicher", "Frei: Schreib ohne Hilfe.", "ohne"],
+    ["sehr sicher", "Weiter: Schreib ohne Hilfe und häng einen Absatz an. Erklärt das Modell auch den zweiten Frosch, der weiterstrampelt? Begründe mit Erwartung und Wert.", "ohne"]
+  ];
+  var weiche = {
+    typ: "eigen", druck: false,
+    bauen: function (c) {
+      var S = c.S, n = c.el("<div></div>");
+      function vorschlag() { var w = WEGE[S.eigen.weiche]; return w ? "<p style=\"margin:0\"><b>" + esc(w[1]) + "</b></p>" : ""; }
+      function malen() {
+        var fertig = (S.schreiben["josef-ew"] || {}).fest;
+        n.innerHTML = fertig ? vorschlag() : '<h3>Wie sicher bist du mit dem Modell?</h3><p>Alle bearbeiten dieselbe Aufgabe.</p><div class="k-zugang" role="group" aria-label="Wie sicher bist du mit dem Modell?">' + WEGE.map(function (w, i) { return '<button type="button" data-weg="' + i + '" aria-pressed="' + (S.eigen.weiche === i) + '">' + w[0] + "</button>"; }).join("") + '</div><div aria-live="polite" data-vorschlag style="margin-top:var(--space-3)">' + vorschlag() + "</div>";
+      }
+      n.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-weg]"); if (!b) return;
+        S.eigen.weiche = +b.getAttribute("data-weg"); c.sichern();
+        c.$$("[data-weg]", n).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        c.$("[data-vorschlag]", n).innerHTML = vorschlag();
+        var z = c.$('#blatt .k-schreiben [data-z="' + WEGE[S.eigen.weiche][2] + '"]'); if (z) z.click();
+        hin(c.$("[data-vorschlag]", n));
+      });
+      n.kNeu = malen; malen();
+      return n;
+    }
+  };
+
   window.STUNDE = {
     id: "ds08", minuten: 90, material: "nach M6",
     frage: "Warum strenge ich mich für manches an – und für anderes nicht?",
-    darum: "<p>Heute wird geworfen. Im Zielspiel entscheidest du vor jedem Wurf, wie weit du dich vom Papierkorb stellst. Aus euren Entscheidungen leitest du zwei Ideen der Leistungsmotivation ab: das Anspruchsniveau und die Risikowahl. Dann lernst du das Modell aus deinem Material M6 kennen: <b>Erwartung mal Wert</b>. Am Ende prüfst du es an Bucays Fröschen in der Sahne.</p>",
+    darum: "<p>Heute wird geworfen. Im Zielspiel entscheidest du vor jedem Wurf, wie weit du dich vom Papierkorb stellst. Aus euren Entscheidungen leitest du zwei Ideen der Leistungsmotivation ab: das Anspruchsniveau und die Risikowahl. Dann lernst du das Modell aus deinem Material M6 kennen: <b>Erwartung mal Wert</b>. Am Ende prüfst du es an Bucays Fröschen in der Sahne.</p><p>Heute arbeitest du ohne KI. Es geht darum, was du selbst beobachtest, erinnerst und erklärst.</p>",
     ziele: ["erklären, wie Menschen sich Ziele setzen (Anspruchsniveau, Risikowahl),", "das Erwartungs-Wert-Modell von Eccles und Wigfield darstellen und auf Josef anwenden,", "prüfen, was das Modell an einer Geschichte erklären kann – und was nicht."],
     hinweis: "Das Zielspiel braucht Platz vorne: einen Papierkorb, Klebeband-Linien bei 1, 2, 3, 4 und 5 Metern und ein paar Papierkugeln.",
     auftraege: [
-      { id: "a1", nr: "1", titel: "Erst erinnern", sozial: "allein, ohne Heft", min: 4, oeffnet: "offen", bloecke: [
+      { id: "a1", nr: "1", titel: "Erst erinnern", sozial: "allein, ohne Heft", min: 6, zusatz: "ohne KI", oeffnet: "offen", bloecke: [
         { typ: "abruf", min: 3, fragen: ["Nenne die drei Grundbedürfnisse nach Deci und Ryan.", "Was ist der Unterschied zwischen introjiziert und identifiziert?", "Woran erkennt man Motivation von außen?"], antworten: [
           "Kompetenz, Selbstbestimmung (Autonomie), soziale Eingebundenheit.",
           "Introjiziert: innerer Druck, der nicht zu mir gehört (schlechtes Gewissen). Identifiziert: Ich halte das Ziel selbst für wichtig.",
-          "Zielrichtung, Ausdauer, Intensität."], danach: "Die dritte Frage stammt aus Stunde 1. Was du nach einer Woche noch abrufen kannst, sitzt." }
+          "Zielrichtung, Ausdauer, Intensität."], danach: "Die dritte Frage stammt aus Stunde 1. Was du nach einer Woche noch abrufen kannst, sitzt." },
+        { typ: "fest", id: "belohnung", mind: 30, max: 400, kurz: "Josef, Timo und die Belohnung: meine erste Antwort",
+          label: "Josef und Timo bekommen dieselbe Belohnung versprochen, wenn ihre Mathenote besser wird. Beide hätten die Belohnung gern. Josef sagt: »Ich check es ohnehin nicht.« Timo weiß, dass er Mathe kann. Die Note war ihm bisher egal. Bei wem bewirkt die Belohnung mehr? Begründe in zwei Sätzen.",
+          hilfe: "Schreib, was du heute denkst. Am Ende der Stunde kommst du darauf zurück. Josef und Timo sind ausgedacht.",
+          platzhalter: "Ich glaube, bei …, weil …" }
       ] },
-      { id: "a2", nr: "2", titel: "Das Zielspiel", sozial: "Plenum", min: 15, oeffnet: "ansage", bloecke: [
+      { id: "a2", nr: "2", titel: "Das Zielspiel", sozial: "Plenum", min: 15, zusatz: "ohne KI", oeffnet: "ansage", bloecke: [
         { typ: "kasten", art: "auftrag", titel: "So geht das Spiel", html: "<ul><li>Vorne steht ein Papierkorb. Auf dem Boden sind Linien bei 1, 2, 3, 4 und 5 Metern.</li><li>Jede Person wirft dreimal. <b>Vor jedem Wurf</b> wählst du selbst, von welcher Linie du wirfst.</li><li>Es gibt keine Punkte und keinen Preis. Du entscheidest nur, wie weit weg du dich stellst.</li><li>Trage nach jedem Wurf ein, ob du getroffen hast.</li><li>Wer nicht vor allen werfen mag, wirft auf einen zweiten Korb hinten im Raum oder führt vorne die Strichliste – beides ist in Ordnung.</li><li>Wir deuten nur das Klassenbild, keine einzelnen Würfe.</li></ul>" },
         { typ: "fest", id: "linie", label: "Bevor geworfen wird: Welche Linie wählst du für den ersten Wurf – oder würdest du wählen – und warum?", platzhalter: "Ich nehme (würde nehmen) … Meter, weil …", mind: 10, max: 300, kurz: "Welche Linie ich wähle – und warum" },
         protokoll,
@@ -1875,7 +2066,7 @@ window.EINHEIT = (function () {
             ["Nichts, weil wir zu wenige sind.", "begruendbar", "Vorsichtig und fast richtig: Beweisen können wir nichts. Wertlos ist es aber nicht – wir können es mit größeren Studien vergleichen."]] }
         ] }
       ] },
-      { id: "a3", nr: "3", titel: "Wie schwer soll es sein?", sozial: "allein, dann Plenum", min: 10, oeffnet: "nach", bloecke: [
+      { id: "a3", nr: "3", titel: "Wie schwer soll es sein?", sozial: "allein, dann Plenum", min: 10, zusatz: "ohne KI", oeffnet: "nach", bloecke: [
         { typ: "text", html: "<p>Wie viele von euch standen ganz nah am Korb, wo man fast sicher trifft? <b>John W. Atkinson (1957)</b> erwartet: wenige. Er erklärt die Wahl mit zwei Größen:</p><ul><li><b>Erfolgswahrscheinlichkeit:</b> Wie wahrscheinlich ist ein Treffer?</li><li><b>Anreiz:</b> Wie stolz macht ein Treffer? Je schwerer die Aufgabe, desto stolzer.</li></ul><p>Der Antrieb ist das Produkt aus beiden: Wahrscheinlichkeit mal Anreiz.</p>" },
         { typ: "wahl", items: [{ id: "r1", stimmkarte: true, text: "Deine Vorhersage: Bei welcher Entfernung ist das Produkt aus Trefferchance und Stolz am größten?", opt: [
           ["ganz nah – ein Treffer ist fast sicher", "kaum", "Der Treffer ist sicher, aber er macht kaum stolz. Fast eins mal fast null ergibt wenig.", "ganz nah"],
@@ -1892,7 +2083,7 @@ window.EINHEIT = (function () {
           ["eine 3 – schwer, aber machbar", "zentral", "Eine mittlere Schwierigkeit: Der Erfolg ist möglich und macht stolz. Für jemanden, der eher Erfolg sucht, ist der Antrieb hier am größten. Wer Misserfolg fürchtet, meidet gerade die Mitte – darum braucht Josef dabei Unterstützung."],
           ["eine 4 – die schafft er sicher", "begruendbar", "Das schützt vor Misserfolg – für jemanden, der Misserfolg fürchtet, verständlich. Stolz macht so ein Erfolg aber kaum."]] }] }
       ] },
-      { id: "a4", nr: "4", titel: "Erwartung mal Wert", sozial: "allein, dann Plenum", min: 20, oeffnet: "ansage", bloecke: [
+      { id: "a4", nr: "4", titel: "Erwartung mal Wert", sozial: "allein, dann Plenum", min: 17, zusatz: "ohne KI", oeffnet: "ansage", bloecke: [
         { typ: "text", html: "<p>Eccles und Wigfield haben Atkinsons Idee erweitert. Ob jemand eine Aufgabe <b>wählt</b>, wie sehr er sich <b>anstrengt</b> und wie lange er <b>dranbleibt</b>, hängt an zwei Fragen:</p>" },
         { typ: "karten", karten: [
           { art: "honig", titel: "Erfolgserwartung", html: "<p><b>Schaffe ich das?</b> Wie sicher bin ich, die Aufgabe zu bewältigen? Sie hängt davon ab, wie fähig ich mich in diesem Bereich einschätze.</p>" },
@@ -1920,11 +2111,11 @@ window.EINHEIT = (function () {
           ["die Erwartung heben – zum Beispiel mit Aufgaben, die er schaffen kann", "zentral", "Sein Rechteck ist vor allem schmal. Wird es breiter, wächst jede Einheit Wert mit. Genau das hat auch Stunde 2 gezeigt: Ansetzen bei der Kompetenz."],
           ["den Wert heben – zum Beispiel mit einer größeren Belohnung", "begruendbar", "Etwas hilft das – aber nur so viel, wie die Erwartung zulässt. Bei einer kleinen Erwartung bringt mehr Wert wenig."],
           ["mehr Druck machen", "kaum", "Druck erhöht vor allem die Kosten – Angst, Scham. Damit sinkt der Wert eher, und an der Erwartung ändert sich nichts."]] }] },
-        { typ: "text", html: "<h3>Und du?</h3><p><span class=\"k-pille k-pille--privat\">Nur für dich · freiwillig</span></p>" },
+        { typ: "text", html: "<h3>Und du?</h3><p><span class=\"k-pille k-pille--privat\">Für Schnelle · nur für dich · freiwillig</span></p>" },
         unddu,
         { typ: "fest", id: "unddu", optional: true, druck: false, label: "Spiegelt sich das Modell in deinem Selbsttest? Ein Satz. (freiwillig)", platzhalter: "Bei mir passt das / passt das nicht, weil …", mind: 10, max: 300, kurz: "Das Modell und mein Selbsttest (freiwillig)" }
       ] },
-      { id: "a5", nr: "5", titel: "Die Frösche in der Sahne", sozial: "zuhören, dann allein", min: 12, oeffnet: "ansage", bloecke: [
+      { id: "a5", nr: "5", titel: "Die Frösche in der Sahne", sozial: "zuhören, dann allein", min: 12, zusatz: "ohne KI", oeffnet: "ansage", bloecke: [
         { typ: "geschichte", titel: "Die Frösche in der Sahne", hoerauftrag: "Achte darauf, was die beiden Frösche sich sagen – und was sie dann tun." },
         { typ: "text", html: "<h3>Zwei Sprachen: die Frösche im Modell</h3>" },
         { typ: "wahl", items: [
@@ -1944,29 +2135,34 @@ window.EINHEIT = (function () {
         { typ: "klassenbild", id: "frosch", frage: "Kann das Modell den zweiten Frosch erklären?", optionen: ["Ja", "Nein", "Spaß"] },
         { typ: "sprachen" }
       ] },
-      { id: "a6", nr: "6", titel: "Verorten und vernetzen", sozial: "allein, dann am Board", min: 7, oeffnet: "nach", bloecke: [
+      { id: "a6", nr: "6", titel: "Verorten und vernetzen", sozial: "allein, dann am Board", min: 6, zusatz: "ohne KI", oeffnet: "nach", bloecke: [
         { typ: "verorten" },
-        { typ: "text", html: "<h3>Eine Verbindung knüpfen</h3>" },
-        { typ: "verbindung", einleitung: "Verbinde einen Begriff von heute mit einem aus Stunde 1 oder 2. Zum Beispiel: Was hat die Erfolgserwartung mit dem Grundbedürfnis nach Kompetenz zu tun?" },
+        { typ: "text", html: "<h3>Am Board: eine Verbindung</h3><p>Was hat die Erfolgserwartung mit dem Grundbedürfnis nach Kompetenz zu tun? Sagt es vorne in einem Satz.</p>" },
         { typ: "text", html: "<h3>Deine Lernspur</h3>" },
         { typ: "lernspur", satzanfang: "Anstrengen lohnt sich für mich, wenn …" }
       ] },
-      { id: "a7", nr: "7", titel: "Josef im Modell", sozial: "allein", min: 12, oeffnet: "nach", bloecke: [
-        { typ: "schreiben", id: "josef-ew", operator: "erklären und anwenden", mind: 50,
-          aufgabe: "Erkläre mit dem Erwartungs-Wert-Modell von Eccles und Wigfield (vereinfacht: Erwartung mal Wert), warum Josef immer seltener Hausaufgaben macht. Prüfe auch, was die Belohnung der Eltern nach dem Modell ändern kann – und was nicht.",
+      { id: "a7", nr: "7", titel: "Josef im Modell", sozial: "allein", min: 15, zusatz: "ohne KI",
+        /* Der Kern erkennt Arbeit in eigenen Bausteinen nicht: Wer hier begonnen hat, findet die Tür immer offen */
+        get oeffnet() { var x = window.Kern && Kern.stunde("ds08").eigen, k = x && x.kurz; return x && ((x.mal && x.mal.ok) || (k && (k.p || k.t[0]))) ? "offen" : "nach"; }, bloecke: [
+        schleuse,
+        kurzantwort,
+        weiche,
+        { typ: "schreiben", id: "josef-ew", operator: "erklären und anwenden", mind: 40,
+          aufgabe: "Erkläre mit dem Erwartungs-Wert-Modell von Eccles und Wigfield (vereinfacht: Erwartung mal Wert), warum Josef immer seltener Hausaufgaben macht. Nenne zum Schluss, wo man nach dem Modell ansetzen könnte.",
           hinweis: "Stelle das Modell zuerst kurz dar. Belege dann mit Stellen aus dem Fall. Dein Rechteck aus Auftrag 4 ist dein Schaubild.",
           material: E.fallHTML("Den Fall noch einmal lesen"),
           beispiel: "<p>»Nach Eccles und Wigfield hängt Motivation von zwei Fragen ab: Schaffe ich das? (Erfolgserwartung) und Was ist es mir wert? (Wert). Vereinfacht gesagt: Ist einer der beiden Faktoren fast null, … Bei Josef ist vor allem die Erwartung gesunken, denn er sagt: …«</p>",
-          satzanfaenge: ["Nach Eccles und Wigfield hängt Motivation davon ab, ob …", "Josefs Erfolgserwartung ist gering, denn …", "Der Wert von Mathe ist für Josef …, weil …", "Die Belohnung kann … erhöhen, aber …", "Deshalb …"],
-          wortspeicher: ["Erfolgserwartung", "Wert", "Wichtigkeit", "Interesse", "Nützlichkeit", "Kosten", "Erwartung mal Wert", "extrinsisch"],
+          satzanfaenge: ["Nach Eccles und Wigfield hängt Motivation davon ab, ob …", "Josefs Erfolgserwartung ist gering, denn …", "Der Wert von Mathe ist für Josef …, weil …", "Ansetzen könnte man bei …, weil …", "Deshalb …"],
+          wortspeicher: ["Erfolgserwartung", "Wert", "Wichtigkeit", "Interesse", "Nützlichkeit", "Kosten", "Erwartung mal Wert"],
           kriterien: [
             ["Grundlegend", "Ich stelle das Modell richtig dar: Erfolgserwartung und Wert bestimmen die Motivation."],
             ["Sicher", "Ich wende es auf Josef an und belege Erwartung und Wert mit Stellen aus dem Fall."],
-            ["Souverän", "Ich erkläre mit dem »Mal«, warum mehr Wert (Belohnung) wenig hilft, solange die Erwartung klein ist, und nenne, wo man stattdessen ansetzen könnte."]],
-          muster: "<p>Nach dem Erwartungs-Wert-Modell von Eccles und Wigfield hängt Motivation davon ab, ob jemand erwartet, eine Aufgabe zu schaffen (Erfolgserwartung), und welchen Wert sie für ihn hat – Wichtigkeit, Interesse, Nützlichkeit, Kosten. Beide Faktoren wirken zusammen; vereinfacht gesagt: Ist einer fast null, bleibt die Motivation klein. Bei Josef ist vor allem die Erwartung gesunken: Seit keine Arbeit besser als 3–4 war, sagt er, er checke es ohnehin nicht. Der Wert ist dagegen nicht null: Gut in Mathe zu sein, gehörte zu seinem Bild von sich (Wichtigkeit), und er will seinen Vater nicht enttäuschen. Die Kosten sind gestiegen, denn jede Hausaufgabe erinnert ihn an sein Scheitern. Die Belohnung der Eltern kann den Wert erhöhen – an der kleinen Erwartung ändert sie nichts. Nach dem Modell hilft sie darum wenig. Mehr bringt es, seine Erwartung zu heben, etwa mit Aufgaben, die schwer, aber machbar sind.</p>" },
-        { typ: "rueckblick", id: "linie-jetzt", von: "linie", vorher: "Am Anfang hast du begründet, welche Linie du wählst:", label: "Was würde Atkinson zu einer Wahl wie deiner sagen – und warum lässt sich aus drei Würfen nicht ablesen, welches Motiv jemand hat?", mind: 12 },
+            ["Souverän", "Ich erkläre mit dem »Mal«, warum ein hoher Wert allein wenig hilft, solange die Erwartung klein ist, und nenne, wo man ansetzen könnte."]],
+          muster: "<p>Nach dem Erwartungs-Wert-Modell von Eccles und Wigfield hängt Motivation davon ab, ob jemand erwartet, eine Aufgabe zu schaffen (Erfolgserwartung), und welchen Wert sie für ihn hat – Wichtigkeit, Interesse, Nützlichkeit, Kosten. Beide Faktoren wirken zusammen; vereinfacht gesagt: Ist einer fast null, bleibt die Motivation klein. Bei Josef ist vor allem die Erwartung gesunken: Seit keine Arbeit besser als 3–4 war, sagt er, er checke es ohnehin nicht. Der Wert ist dagegen nicht null: Gut in Mathe zu sein, gehörte zu seinem Bild von sich (Wichtigkeit), und er will seinen Vater nicht enttäuschen. Die Kosten sind gestiegen, denn jede Hausaufgabe erinnert ihn an sein Scheitern. Nach dem Modell setzt man darum am besten bei der Erwartung an, etwa mit Aufgaben, die schwer, aber machbar sind.</p>" },
         { typ: "kann", items: ["Ich kann erklären, was das Anspruchsniveau ist und wie es sich nach Erfolg verändert.", "Ich kann erklären, warum Erfolgsuchende mittelschwere Aufgaben wählen.", "Ich kann das Erwartungs-Wert-Modell darstellen und auf einen Fall anwenden.", "Ich kann sagen, was eine Messung von Motivation erfasst – und was nicht."] },
-        { typ: "text", html: "<details class=\"k-hilfe\"><summary>Für Schnelle</summary><p>Zeichne dein eigenes Rechteck für ein Fach, das dir leichtfällt, und eines für ein Fach, das dir schwerfällt. Was müsste sich ändern, damit das zweite Rechteck größer wird? Nur für dich.</p></details>" }
+        { typ: "text", html: "<details class=\"k-hilfe\"><summary>Für Schnelle</summary><p>Zeichne dein eigenes Rechteck für ein Fach, das dir leichtfällt, und eines für ein Fach, das dir schwerfällt. Was müsste sich ändern, damit das zweite Rechteck größer wird? Nur für dich.</p></details>" },
+        { typ: "text", html: "<h3>Für Schnelle: zurück zur Wurflinie</h3>" },
+        { typ: "rueckblick", id: "linie-jetzt", optional: true, von: "linie", vorher: "Am Anfang hast du begründet, welche Linie du wählst:", label: "Was würde Atkinson zu einer Wahl wie deiner sagen – und warum lässt sich aus drei Würfen nicht ablesen, welches Motiv jemand hat?", mind: 12 }
       ] }
     ],
     merkseite: Object.assign({}, E.MERK.ds08, {
