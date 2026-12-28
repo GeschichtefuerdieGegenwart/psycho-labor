@@ -446,10 +446,9 @@
 
 <!-- ===================== Kursvergleich ===================== -->
 <section class="step" id="s-5">
-  <div class="timebox"><b>Erleben · Schritt 5 von 6</b><i>Ergebnis an die Lehrkraft</i></div>
-  <h2>Dein Ergebnis für den Kurs</h2>
-  <p>Zeig diesen QR-Code deiner Lehrkraft. Dein Ergebnis erscheint <strong>ohne Namen</strong> im Kursdiagramm.</p>
-  <div class="card"><div class="qr-box"><div id="qr"></div><div style="flex:1;min-width:220px"><p class="small">Im Code stehen nur eine zufällige Kennung, deine Fassung und Zahlen: deine Schätzungen im Verhältnis zur wahren Anzahl, deine Linienantworten, deine Sicherheit, welche Fassung du hattest und deine Einschätzung von Herrn Fotiou.</p><p class="small">Falls das Scannen nicht klappt:</p><div class="code" id="code"></div></div></div></div>
+  <div class="timebox"><b>Erleben · Schritt 5 von 6</b><i>warten</i></div>
+  <h2>Beide Versuche sind geschafft</h2>
+  <p>Bei der Auflösung wird vorne gezählt. Deine Stimmkarten bekommst du dort.</p>
   <div class="card warm"><strong>Warte jetzt, bis alle fertig sind.</strong> Die Auflösung machen wir gemeinsam.</div>
   <div class="actions"><button class="btn big" data-next>Zur Auflösung (erst auf Ansage)</button></div>
 </section>
@@ -462,11 +461,11 @@
     <span class="label i">Information</span>
     <p>Es gab <strong>zwei Fassungen</strong>, verteilt über die zwei QR-Codes. Ein Teil des Kurses sah vor jeder Antwort die Antworten von „fünf anderen Personen“. <strong>Diese Antworten waren erfunden</strong>: bei den Punkten absichtlich viel zu hoch, im Chat absichtlich falsch. Und noch etwas war verschieden – das klären wir in Station 3.</p>
     <div id="my-res"></div>
-    <p class="small" style="margin:8px 0 0">Das Ergebnis des ganzen Kurses zeigt deine Lehrkraft am Beamer.</p>
   </div>
+  <div id="karten1"></div>
   <div class="auftrag">
     <span class="label a">Auftrag 1 · Beobachtung beschreiben</span>
-    <p>Vergleiche im Kursdiagramm die beiden Fassungen – bei den Punkten und bei den Linien. Beschreibe in 1–2 Sätzen, was du siehst.</p>
+    <p>Vergleiche im Klassenbild vorne die beiden Fassungen – bei den Punkten und bei den Linien. Beschreibe in 1–2 Sätzen, was du siehst.</p>
     <div class="hilfe"><strong>Beschreiben</strong> heißt: nur sagen, was passiert ist – noch ohne „weil“. Bei so wenigen Personen pro Fassung kann ein Unterschied auch Zufall sein.</div>
     <textarea id="b1" class="short" maxlength="200" aria-label="Beobachtung"></textarea>
   </div>
@@ -723,8 +722,8 @@
   </div>
 </template>
 
-<script src="../assets/qrcode.js"></script>
 <script src="../assets/lab.js"></script>
+<script src="../assets/stimmkarte.js"></script>
 <script src="../assets/figuren-ds05.js"></script>
 <script src="../assets/gegenwart/bundle.js"></script>
 <script>
@@ -862,15 +861,6 @@ var DATA = {
   function unlock() { if (!st.frei) { st.frei = true; save(); } $("#btn-ue").disabled = false; $("#btn-ue").title = "Lernübersicht öffnen"; }
   if (st.frei) unlock();
 
-  Lab.Steps({ hash: true, onShow: function (id) {
-    if (id === "s-4") showLine();
-    if (id === "s-5") renderQR();
-    if (id === "s-6") renderAufl();
-    if (["s-prod", "s-ende"].indexOf(id) >= 0) unlock();
-    if (id === "s-prod") renderProd();
-    if (id === "s-ende") renderChecklist();
-  } });
-
   /* ---------- Erster Eindruck ---------- */
   $("#fot-bild").innerHTML = F.fotiou(fassungFot(st));
   var fot = st.fot ? st.fot.slice() : D.fotiou.map(function () { return null; });
@@ -978,12 +968,14 @@ var DATA = {
   function fotPos(s) { var v = D.fotiouPositiv.map(function (i) { return (s.fot || [])[i]; }).filter(function (x) { return x > 0; }); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : NaN; }
   function fmt(x) { return isNaN(x) ? "–" : (Math.round(x * 10) / 10).toString().replace(".", ","); }
   function complete() { return st.schaetz.length >= 3 && st.wahl.length >= 3 && !!st.fot; }
-  /* Code: ds05.id.G|O.schätzung÷wahr×100.gefolgt.richtig.sicher×10.fotiouAnzahl.fotiouPositiv×10 (0 = keine) */
-  function payload() { var k = stats(st), fp = fotPos(st); return ["ds05", st.id, st.G, Math.round(k.ratio * 100), k.follow, k.right, Math.round(k.sure * 10), fotCount(st), isNaN(fp) ? 0 : Math.round(fp * 10)].join("."); }
-  function renderQR() {
-    if (!complete()) { $("#qr").innerHTML = '<p class="small">Es fehlen noch Antworten. Geh zurück und beende alle Schritte.</p>'; $("#code").textContent = "–"; return; }
-    var p = payload(); $("#qr").innerHTML = Lab.qrSVG(Lab.resultURL(p), 230); $("#code").textContent = p;
+  function karten1() {
+    var k = stats(st), f = withGroup ? "mit: " : "ohne: ";
+    Lab.stimmkarten($("#karten1"), [
+      { frage: "Punkte: Wie lag deine Schätzung im Durchschnitt?", antwort: isNaN(k.ratio) ? "" : f + (k.ratio > 1.15 ? "zu hoch" : k.ratio < 0.85 ? "zu niedrig" : "nah dran") },
+      { frage: "Linien: Wie oft warst du richtig?", antwort: st.wahl.length >= 3 ? f + k.right + " von 3" : "" }
+    ]);
   }
+  function karten2() { var fp = fotPos(st); Lab.stimmkarten($("#karten2"), [{ frage: "Wie positiv hast du Herrn Fotiou eingeschätzt?", antwort: isNaN(fp) ? "" : (fassungFot(st) === "laecheln" ? "lächelnd: " : "ernst: ") + (fp >= 3.5 ? "eher positiv" : fp > 2.5 ? "mittel" : "eher negativ") }]); }
   function resTable(s) {
     var h = "<table class=\"mine\"><tr><th>Punkte</th><th>wahre Anzahl</th><th>deine Schätzung</th>" + (s.G === "G" ? "<th>„andere“ (Ø)</th>" : "") + "</tr>";
     D.punkte.forEach(function (p, i) {
@@ -1112,9 +1104,9 @@ var DATA = {
     var a = $("#aufl-halo"), s = st.vh.halo, fp = fotPos(st); a.hidden = false;
     a.innerHTML = '<p class="meine">Deine Vorhersage: ' + Lab.esc(D.vhHalo.opt[s.o]) + "</p>" +
       "<p><strong>Deine Einschätzung</strong> (" + (fassungFot(st) === "laecheln" ? "lächelnde" : "ernste") + " Zeichnung): " + D.fotiou.map(function (n, i) { return n + " " + (st.fot && st.fot[i] ? st.fot[i] : "?"); }).join(" · ") + " – Durchschnitt der positiven Eigenschaften: <strong>" + fmt(fp) + "</strong></p>" +
-      "<p><strong>Kursergebnis:</strong> Deine Lehrkraft zeigt am Beamer, wie die beiden Gruppen Herrn Fotiou eingeschätzt haben. Vergleiche mit deiner Vorhersage.</p>" +
+      "<p><strong>Kursergebnis:</strong> Zeig deine Stimmkarte. Vorne wird gezählt, wie die beiden Gruppen Herrn Fotiou eingeschätzt haben. Vergleiche mit deiner Vorhersage.</p><div id=\"karten2\"></div>" +
       '<p style="margin:0"><strong>Wichtig:</strong> Keine dieser Eigenschaften kann man auf einer Zeichnung verlässlich sehen. Bei so wenigen Personen ist ein Unterschied ein Hinweis, kein Beweis. Belastbar wird es erst mit vielen Personen und zufälliger Verteilung – wie in der Forschung.</p>';
-    $("#teil-halo").hidden = false; pruefStation("halo", "to-st4");
+    karten2(); $("#teil-halo").hidden = false; pruefStation("halo", "to-st4");
   });
 
   /* ---------- Muster 10: Satzanfänge → Kriterienraster ---------- */
@@ -1161,14 +1153,14 @@ var DATA = {
       h += '<tr><th>Beobachtung</th><td class="ich">' + e(s.b1) + '</td></tr><tr><th>Erklärungsidee</th><td class="ich">' + e(s.v1) + "</td></tr>";
       h += '<tr><th>Video</th><td class="ich">' + e(s.vid1) + " " + e(s.vid2) + "</td></tr>";
     }
-    h += "<tr><th>Kurs (Beamer)</th><td>Punkte, Schätzung ÷ wahre Anzahl (1,0 = genau): mit ____ · ohne ____ · Fotiou Ø positiv: lächelnd ____ · ernst ____</td></tr>";
+    h += "<tr><th>Klassenbild (Board)</th><td>Punkte zu hoch geschätzt: mit ____ · ohne ____ · Fotiou eher positiv: lächelnd ____ · ernst ____</td></tr>";
     return h + "</table><p style=\"font-size:8.5pt;color:#545b6b;margin:3pt 0 0\">Deine Daten zeigst du nur, wenn du willst. Sich an anderen zu orientieren ist normal – bei Unsicherheit oft sogar vernünftig.</p></div>";
   }
   function aschBox(s, leer) {
     var vh = s.vh || {}, h = '<table class="mine-p erg avoid"><tr><th>Frage</th><td><b>Meine Vorhersage</b></td><td><b>Befund</b></td></tr>';
     h += "<tr><th>Wie oft gingen sie mit?</th><td class=\"ich\">" + (leer || !vh.asch ? "" : e(D.vhAsch.opt[vh.asch.o]) + " – " + e(vh.asch.s)) + "</td><td>≈ jede dritte Antwort; 3 von 4 mind. einmal, jede vierte nie; 2/3 richtig. Gründe: wenige sahen es anders, viele zweifelten an sich, andere wollten nicht auffallen.</td></tr>";
     h += "<tr><th>Weniger Anpassung? (1) Mehrheit aus nur 1 Person · (2) ein Verbündeter · (3) geheim antworten · (4) 15 statt 7 Eingeweihte</th><td class=\"ich\">" + (leer || !vh.bed ? "(1) ______ (2) ______ (3) ______ (4) ______" : D.bed.map(function (b, i) { return "(" + (i + 1) + ") " + D.bedOpt[vh.bed[b.id]]; }).join(" · ") + (leer || !vh.bed ? "" : " – " + e(vh.bed.s))) + "</td><td>(1)–(3) weniger: ≈ 3 % · auf etwa ein Viertel des Werts · ≈ 12,5 % · (4) etwa gleich</td></tr>";
-    h += "<tr><th>Herr Fotiou: lächelnd oder ernst?</th><td class=\"ich\">" + (leer || !vh.halo ? "" : e(D.vhHalo.opt[vh.halo.o]) + " – " + e(vh.halo.s)) + "</td><td>Kursergebnis am Beamer (Hinweis, kein Beweis)</td></tr>";
+    h += "<tr><th>Herr Fotiou: lächelnd oder ernst?</th><td class=\"ich\">" + (leer || !vh.halo ? "" : e(D.vhHalo.opt[vh.halo.o]) + " – " + e(vh.halo.s)) + "</td><td>Klassenbild am Board (Hinweis, kein Beweis)</td></tr>";
     return h + "</table>";
   }
   function zuBox(s, leer) {
@@ -1203,6 +1195,15 @@ var DATA = {
   $("#btn-reset").addEventListener("click", function () { $("#loeschen-frage").hidden = false; $("#loeschen-nein").focus(); });
   $("#loeschen-nein").addEventListener("click", function () { $("#loeschen-frage").hidden = true; $("#btn-reset").focus(); });
   $("#loeschen-ja").addEventListener("click", function () { Lab.remove(KEY); Lab.remove("ds05"); window.location.hash = ""; window.location.reload(); });
+
+  /* Zuletzt starten: Beim Neuladen mitten in der Auflösung müssen alle Werte schon stehen. */
+  Lab.Steps({ hash: true, onShow: function (id) {
+    if (id === "s-4") showLine();
+    if (id === "s-6") { renderAufl(); karten1(); }
+    if (["s-prod", "s-ende"].indexOf(id) >= 0) unlock();
+    if (id === "s-prod") renderProd();
+    if (id === "s-ende") renderChecklist();
+  } });
 })();
 </script>
 </body>

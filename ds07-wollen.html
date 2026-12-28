@@ -1775,6 +1775,31 @@ window.EINHEIT = (function () {
     return v.length ? v.reduce(function (s, z) { return s + z; }, 0) / v.length : null;
   }
 
+  /* ---------- Ein Grund wandert nach innen (Fassung 2.4): Internalisierung zum Ziehen ----------
+     Der Weg endet bei »integriert«. Intrinsisch ist kein weiterer Schritt darauf: Dort liegt das Ziel in der Tätigkeit selbst. */
+  var STATIONEN_G = [
+    ["external", "weil es sonst Ärger gibt.", "Der Grund liegt ganz außen: Andere belohnen oder bestrafen."],
+    ["introjiziert", "weil ich mich sonst schuldig fühle.", "Der Grund ist drinnen angekommen, gehört aber noch nicht zu mir."],
+    ["identifiziert", "weil ich es selbst wichtig finde.", "Ich stehe hinter dem Grund. Er kann noch mit anderen Zielen streiten."],
+    ["integriert", "weil es zu mir und meinen anderen Zielen passt.", "Der Grund gehört ganz zu mir. Mathe bleibt trotzdem Mittel zum Zweck – darum ist das noch nicht intrinsisch."]
+  ];
+  var grund = {
+    typ: "eigen", druck: false,
+    bauen: function (c) {
+      var S = c.S, n = c.el('<div class="k-werkbank"><h3>Ein Grund wandert nach innen</h3><p>Jemand lernt Mathe. Zieh den Grund von außen nach innen. <b>Was ändert sich: das, was die Person tut, oder warum sie es tut?</b></p><p><span class="k-pille k-pille--modell">Modell</span></p><div data-bild style="min-width:0;max-width:38rem"></div><p class="k-luecke" data-satz></p><label>Wo sitzt der Grund? <output data-aus></output><input type="range" min="0" max="3" step="1" data-regler></label><p aria-live="polite" data-text></p></div>');
+      function malen(k) {
+        var x = [70, 262, 350, 440][k], s = STATIONEN_G[k];
+        c.$("[data-regler]", n).value = k; c.$("[data-aus]", n).textContent = s[0];
+        c.$("[data-bild]", n).innerHTML = c.bildRahmen('<svg class="k-svg" viewBox="0 0 580 260" role="img" aria-label="Ein Punkt, der Grund, wandert von außen in einen Kreis, das Ich. Jetzt: ' + s[0] + '."><circle cx="440" cy="130" r="118" class="f-petrol-hi"/><circle cx="440" cy="130" r="118" class="l-text"/><path class="l-leise" stroke-dasharray="6 6" d="M70 130 H440"/><text x="440" y="46" text-anchor="middle" class="t-20">Ich</text><text x="70" y="186" text-anchor="middle" class="t-18">andere</text><circle cx="' + x + '" cy="130" r="20" class="f-honig"/></svg>', 520, "Schaubild: Ein Grund wandert nach innen");
+        c.$("[data-satz]", n).textContent = "»Ich lerne Mathe, " + s[1] + "«";
+        c.$("[data-text]", n).textContent = s[2];
+      }
+      c.$("[data-regler]", n).addEventListener("input", function () { S.eigen.grund = +this.value; c.sichern(); malen(+this.value); });
+      malen(S.eigen.grund || 0);
+      return n;
+    }
+  };
+
   window.STUNDE = {
     id: "ds07", minuten: 90, material: "nach M4 und M5",
     frage: "Was braucht ein Mensch, damit er etwas von sich aus tut?",
@@ -1844,6 +1869,7 @@ window.EINHEIT = (function () {
           { art: "petrol", titel: "identifiziert", html: "<p>Ich tue es, weil ich es selbst für wichtig halte. Es kann aber noch mit anderen Zielen von mir in Konflikt stehen.</p>" },
           { art: "petrol", titel: "integriert", html: "<p>Ich tue es, weil das Ziel zu mir gehört und zu meinen anderen Zielen passt. Es bleibt Mittel zum Zweck – das unterscheidet es von intrinsisch.</p>" }
         ] },
+        grund,
         { typ: "text", html: "<p class=\"k-klein\">Den Weg von links nach rechts nennen Deci und Ryan <b>Internalisierung</b>: Werte und Regeln von außen werden zu eigenen. Theorie der organismischen Integration nach Deci &amp; Ryan (1993).</p><h3>Lege die Karten auf das Kontinuum</h3><p>Tippe eine Karte an, dann die Stelle, an die sie gehört. Ab fünf Karten kannst du den Zwischenstand prüfen.</p>" },
         { typ: "sortieren", id: "kontinuum", karten: KARTEN, faecher: STELLEN, satz: true, fertigText: "Lies die Karten von links nach rechts: Je weiter rechts, desto mehr gehört der Grund zu dir selbst." },
         { typ: "text", html: "<h3>Und Ali?</h3>" },

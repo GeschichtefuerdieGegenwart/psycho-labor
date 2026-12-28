@@ -27,7 +27,7 @@ Eine Spalte bis 1100 px, Raster `grid2` ab 720 px. Druck: A4, `.pg` = eine Seite
 Karten mit Radius 18 px und leichtem Schatten. Kästen: Auftrag (Petrol-Rand), Information (gestrichelt), Hilfe (Gold).
 
 ## Components
-Schritte (`.step`), Zeitkasten, Auftrag, Information, Hilfe, Schublade „Übersicht“, QR-Kasten, Lernmappe-Vorlagen (`tpl-ue`, `tpl-ab`, `tpl-loesung`).
+Schritte (`.step`), Zeitkasten, Auftrag, Information, Hilfe, Schublade „Übersicht“, Stimmkarten, Lernmappe-Vorlagen (`tpl-ue`, `tpl-ab`, `tpl-loesung`).
 
 ## Do's and Don'ts
 Keine Ranglisten, keine Punktzahlen an die Lehrkraft, keine Lösungen vor dem eigenen Versuch, keine Inhalte nur bei Hover, keine Chatbots.

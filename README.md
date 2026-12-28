@@ -9,7 +9,7 @@ Interaktive Selbstversuche und Modelle für das Wahlfach Psychologie (J2) – �
 ## Datenschutz
 
 - Die Seiten senden keine Daten. Ergebnisse werden nur im Browser des jeweiligen iPads gespeichert (localStorage).
-- Für den Kursvergleich zeigt jede Schülerin einen QR-Code. Die Lehrkraft scannt ihn mit der Kamera-App; die Daten stehen im Anker der Adresse (`#d=…`), werden nicht an den Server übertragen und landen nur auf dem Gerät der Lehrkraft.
+- Für das Klassenbild zeigen die Tablets eine Stimmkarte (`assets/stimmkarte.js`). Alle halten sie hoch, die Lehrkraft zählt und tippt die Zahlen auf `auswertung.html` ein. Zwischen den Geräten wird nichts übertragen. Der frühere Vergleich per QR-Code ist seit Fassung 2.4 abgelöst.
 - Keine Namen, keine Konten, keine externen Skripte oder Schriftarten.
 - Block Motivation: kein Kursvergleich. Selbsttests sind freiwillig und lassen sich überspringen; persönliche Texte kommen nicht in die Lernmappe. Alles bleibt im Browser (`psycholabor:motivation:v2`; Eingaben aus `…:v1` werden übernommen) und lässt sich als Datei sichern.
 
@@ -36,7 +36,10 @@ Interaktive Selbstversuche und Modelle für das Wahlfach Psychologie (J2) – �
 | `assets/gegenwart/` | Bausteine aus dem Designsystem Gegenwart (Wahl, Balken, Bewegung), in Psycho-Labor-Farben |
 | `assets/gegenwart/tokens.css`, `bundle.css`, `bundle.js` | Designsystem Gegenwart (Tokens, Bausteine), genutzt vom Block Motivation |
 | `assets/fonts/` | Schriften des Designsystems (lokal, Lizenzen in `LIZENZ.md`) |
-| `assets/qrcode.js` | QR-Code-Erzeugung (Kazuhiko Arase, MIT-Lizenz) |
+| `assets/stimmkarte.js` | Stimmkarten zum Hochhalten (DS 2–5, Autounfall) |
+| `assets/film/` | Film zum Ablauf des Zielspiels; Bühne und Render-Skript in `tools/film/` |
+| `entwurf/autounfall/` | Entwurf für den Block Gedächtnis, nicht verlinkt (`node tools/inline.js entwurf/autounfall/src/index.html`) |
+| `assets/qrcode.js` | QR-Code-Erzeugung (Kazuhiko Arase, MIT-Lizenz), seit Fassung 2.4 nicht mehr genutzt |
 
 Alle Bilder sind selbst gezeichnet (SVG), auch Herr Fotiou (zwei Zeichnungen ab DS 5, Fassung 2). Fotos aus dem Unterrichtsmaterial stehen nur in älteren Folien, nicht im Labor.
 

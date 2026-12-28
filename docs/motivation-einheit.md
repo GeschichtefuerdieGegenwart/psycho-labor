@@ -1,6 +1,6 @@
-# Einheit Motivation (DS 6–11) · Fassung 2.3
+# Einheit Motivation (DS 6–11) · Fassung 2.4
 
-Stand: 27. Dezember 2026 · Fassung 2.3 »Probelauf Stunde 3« auf Branch `probelauf-stunde-3` (Fassung 2.2 »Eine Geschichte je Inhalt« vom 28. November auf `geschichten-je-inhalt`, Fassung 2.1 vom 17. November auf `motivation-einheit`) · löst Fassung 1 (`docs/motivation-block.md`) ab
+Stand: 27. Dezember 2026 · Fassung 2.4 »Bewegung und Film« auf Branch `bewegung-und-film` (Fassung 2.3 »Probelauf Stunde 3« auf Branch `probelauf-stunde-3`, Fassung 2.2 »Eine Geschichte je Inhalt« vom 28. November auf `geschichten-je-inhalt`, Fassung 2.1 vom 17. November auf `motivation-einheit`) · löst Fassung 1 (`docs/motivation-block.md`) ab
 
 Leitfrage der Einheit: **Was treibt mich an – und was bremst mich?**
 
@@ -206,3 +206,20 @@ Angaben aus dem Gedächtnis, nicht online geprüft:
 ## Nach der Stunde
 
 Je Stunde zwei Fragen (Vorlage »Nach der Stunde« im Tresor): Was hat getragen? Wo hing es? Für Stunde 3 besonders: Wie lange hat das Zielspiel gedauert, wie viele haben die Strichliste geführt, und passte das Klassenbild zu Hoppe – oder nicht? Für Stunde 6: Wer hat die unbekannte Fabel gewählt, und wie weit kamen sie ohne Hilfe?
+
+## Fassung 2.4: Bewegung und Film (27. Dezember 2026)
+
+| Stunde | Neu | Entscheidung |
+| --- | --- | --- |
+| 2, Auftrag 6 | Ein Grund wandert nach innen (Regler, vier Stellungen) | Endet bei »integriert«. Intrinsisch ist kein weiterer Schritt der Internalisierung und steht deshalb nicht auf dem Regler. |
+| 3, Auftrag 2 | Kurzer Film zum Ablauf des Zielspiels (36 s, stumm) | Zeigt keine gewählte Linie und kein Wurfergebnis, damit er die Wahl nicht vorgibt. Steht auch als Text da. |
+| 5, Auftrag 4 | Der Fisch im Teich (Regler) | Der eigene Fisch bleibt gleich groß. Als Modell gekennzeichnet, mit der Frage, was es weglässt. |
+| 6, Auftrag 2 | Über den Rubikon gehen (zwei eigene Sätze) | Freiwillig; verrät die Zuordnung danach nicht. |
+
+Keiner dieser Bausteine sperrt etwas, alte Stände bleiben gültig (`S.eigen.teich`, `.grund`, `.rubikon`). Nichts bewegt sich von selbst.
+
+Wahrnehmung DS 2–5: Stimmkarten (`assets/stimmkarte.js`) und Zählen auf `auswertung.html` statt QR-Vergleich. In DS 4 und 5 stehen die Karten erst in der Auflösung. Behoben: DS 4 brach ab, wenn die Seite in der Auflösung neu geladen wurde.
+
+Entwurf für den Block Gedächtnis: `entwurf/autounfall/` (Versuch nach Loftus & Palmer 1974, mit dem bisher genutzten YouTube-Film am Board), von keiner Seite verlinkt und nicht im Moodle-Paket.
+
+Film: Bühne und Render-Skript in `tools/film/`. Prüfen: `node tests/bewegung.js`.

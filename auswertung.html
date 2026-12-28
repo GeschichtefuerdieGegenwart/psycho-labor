@@ -7,17 +7,20 @@
 <link rel="stylesheet" href="assets/lab.css">
 <style>
   .lab-main { max-width: 1100px; }
-  .toast { position: fixed; left: 50%; top: 76px; transform: translateX(-50%); background: var(--ok); color: #fff; padding: 12px 22px; border-radius: 999px; font-weight: 600; box-shadow: var(--shadow); z-index: 30; }
   .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .tabs .choice { min-height: 48px; padding: 8px 16px; }
-  table.data { width: 100%; border-collapse: collapse; font-size: 16px; }
-  table.data th, table.data td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
-  table.data th:first-child, table.data td:first-child { text-align: left; }
-  .big-n { font: 700 56px var(--font-display); color: var(--accent); line-height: 1; }
   .questions li { margin-bottom: 8px; font-size: 20px; }
-  .demo-flag { display: inline-block; background: var(--warm-soft); color: #8a3a1e; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600; margin-left: 8px; }
-  .count-row { grid-template-columns: 200px minmax(0, 1fr); }
-  @media (max-width: 560px) { .count-row { grid-template-columns: minmax(0, 1fr); } }
+  .kb { display: grid; grid-template-columns: minmax(0, 11rem) auto minmax(60px, 1fr); gap: 12px; align-items: center; margin: 8px 0; }
+  .kb-zahl { display: flex; align-items: center; gap: 8px; }
+  .kb-zahl button { width: 48px; height: 48px; font: 700 24px/1 var(--font); border: 2px solid var(--accent); border-radius: 12px; background: var(--paper); color: var(--accent); cursor: pointer; }
+  .kb-zahl output { min-width: 1.6em; text-align: center; font: 700 28px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .kb-balken { height: 28px; background: var(--line); border-radius: 8px; overflow: hidden; }
+  .kb-balken i { display: block; height: 100%; background: var(--accent); }
+  summary { min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; }
+  summary::before { content: "▸"; color: var(--accent); }
+  details[open] > summary::before { content: "▾"; }
+  #view .grid2 { gap: 18px 40px; }
+  @media (max-width: 560px) { .kb { grid-template-columns: minmax(0, 1fr) auto; } .kb-balken { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -27,18 +30,12 @@
 </header>
 
 <main class="lab-main">
-  <div id="toast" class="toast" hidden></div>
   <div class="tabs" id="tabs"></div>
   <div id="view"></div>
 
   <div class="card no-print" style="margin-top:28px">
-    <h3>So kommen Ergebnisse hierher</h3>
-    <p>Scannen Sie den QR-Code auf dem iPad einer Schülerin mit der Kamera-App Ihres iPads. Es öffnet sich diese Seite, und das Ergebnis wird <strong>nur auf Ihrem Gerät</strong> gespeichert. Jeder Scan öffnet einen neuen Tab – zeigen Sie am Ende einfach den letzten am Beamer.</p>
-    <p>Alternativ den Code von Hand eingeben:</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <input id="manual" placeholder="z. B. ds02.k3f9.12.98…" style="flex:1;min-width:260px;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:0 14px;font:17px ui-monospace,Menlo,monospace">
-      <button class="btn" id="btn-add">Hinzufügen</button>
-    </div>
+    <h3>So zählen Sie</h3>
+    <p>Lesen Sie eine Antwort vor. Alle, bei denen sie auf der Stimmkarte steht, halten das Tablet hoch. Tippen Sie die Zahl mit + ein. Die Zahlen bleiben <strong>nur auf diesem Gerät</strong>.</p>
   </div>
 </main>
 
@@ -49,53 +46,38 @@
   "use strict";
   var $ = Lab.$, B = window.BAUSTEINE;
   $("#logo").innerHTML = Lab.logo;
-  var keys = Object.keys(B).filter(function (k) { return B[k] && B[k].decode; });
-  var active = Lab.load("auswertung-aktiv", keys[0]);
-
-  function list(k) { return Lab.load("kurs-" + k, []); }
-  function add(code, silent) {
-    code = String(code || "").trim();
-    var parts = code.split("."), k = parts[0];
-    if (!B[k] || !B[k].decode) { if (!silent) alert("Unbekannter Code."); return false; }
-    var rec = B[k].decode(parts);
-    if (!rec) { if (!silent) alert("Der Code ist unvollständig."); return false; }
-    var arr = list(k);
-    if (arr.some(function (c) { return c.split(".")[1] === parts[1]; })) { toast("Dieses Ergebnis ist schon gespeichert."); active = k; return true; }
-    arr.push(code); Lab.save("kurs-" + k, arr); active = k; Lab.save("auswertung-aktiv", k);
-    if (!silent) toast("Ergebnis " + arr.length + " gespeichert");
-    return true;
+  var keys = Object.keys(B).filter(function (k) { return B[k] && B[k].zaehlen; });
+  var active = Lab.load("auswertung-aktiv", keys[0]); if (keys.indexOf(active) < 0) active = keys[0];
+  function stand(k) { return Lab.load("zaehlen-" + k, {}) || {}; }
+  /* Schlüssel je Zelle: Frage_Gruppe_Antwort */
+  function zeile(st, q, g, o, text, max) {
+    var id = q + "_" + g + "_" + o, n = st[id] || 0;
+    return '<div class="kb"><span>' + Lab.esc(text) + '</span><span class="kb-zahl"><button type="button" data-id="' + id + '" data-d="-1" aria-label="' + Lab.esc(text) + ': eins weniger">−</button><output>' + n + '</output><button type="button" data-id="' + id + '" data-d="1" aria-label="' + Lab.esc(text) + ': eins mehr">+</button></span><span class="kb-balken" aria-hidden="true"><i style="width:' + Math.round(n / max * 100) + '%"></i></span></div>';
   }
-  function toast(t) { var el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(function () { el.hidden = true; }, 2600); }
-
-  /* Ergebnis aus dem QR-Code (#d=...) übernehmen und Anker entfernen */
-  var m = /[#&]d=([^&]+)/.exec(window.location.hash);
-  if (m) { add(decodeURIComponent(m[1])); try { history.replaceState(null, "", window.location.pathname); } catch (e) {} }
-
-  $("#btn-add").addEventListener("click", function () { if (add($("#manual").value)) { $("#manual").value = ""; render(); } });
-
-  function render() {
-    $("#tabs").innerHTML = keys.map(function (k) { return '<button class="choice' + (k === active ? " selected" : "") + '" data-k="' + k + '">DS ' + B[k].ds + " · " + B[k].titel + "</button>"; }).join("");
-    Lab.$$("#tabs .choice").forEach(function (b) { b.addEventListener("click", function () { active = b.getAttribute("data-k"); Lab.save("auswertung-aktiv", active); render(); }); });
-
-    var cfg = B[active], codes = list(active), recs = codes.map(function (c) { return cfg.decode(c.split(".")); }).filter(Boolean);
-    var demo = codes.some(function (c) { return c.split(".")[1].indexOf("bsp") === 0; });
-    var html = '<span class="kicker">' + Lab.esc(cfg.thema) + "</span><h1>" + Lab.esc(cfg.titel) + (demo ? '<span class="demo-flag">enthält Beispieldaten</span>' : "") + "</h1>";
-    html += '<div class="grid2 count-row"><div class="card center" style="text-align:center"><div class="big-n">' + recs.length + '</div><div class="small">Ergebnisse</div></div>';
-    if (!recs.length) {
-      html += '<div class="card"><p>Noch keine Ergebnisse. Scannen Sie die QR-Codes der Schülerinnen.</p></div></div>';
-    } else {
-      var out = cfg.render(recs);
-      html += '<div class="card">' + out.main + "</div></div>" + out.rest;
-      html += '<div class="card gold"><h3>Was die Forschung fand</h3><p>' + cfg.befund + "</p></div>";
-      html += '<div class="card accent"><h3>Fragen für das Gespräch</h3><ol class="questions">' + cfg.fragen.map(function (q) { return "<li>" + Lab.esc(q) + "</li>"; }).join("") + "</ol></div>";
+  function render(fokus) {
+    var cfg = B[active], st = stand(active), summe = Object.keys(st).reduce(function (a, k) { return a + st[k]; }, 0);
+    $("#tabs").innerHTML = keys.map(function (k) { return '<button class="choice' + (k === active ? " selected" : "") + '" aria-pressed="' + (k === active) + '" data-k="' + k + '">DS ' + B[k].ds + " · " + B[k].titel + "</button>"; }).join("");
+    $("#view").innerHTML = '<span class="kicker">' + Lab.esc(cfg.thema) + "</span><h1>" + Lab.esc(cfg.titel) + "</h1>" + cfg.zaehlen.map(function (f, q) {
+      var gr = f.gruppen || [""], max = Math.max.apply(null, [1].concat(Object.keys(st).filter(function (k) { return k.indexOf(q + "_") === 0; }).map(function (k) { return st[k]; })));
+      return '<div class="card"><h3>' + Lab.esc(f.frage) + "</h3>" + '<div class="' + (gr.length > 1 ? "grid2" : "") + '">' + gr.map(function (g, i) { return "<div>" + (g ? "<p><strong>" + Lab.esc(g) + "</strong></p>" : "") + f.opt.map(function (o, j) { return zeile(st, q, i, j, o, max); }).join("") + "</div>"; }).join("") + "</div>" + (f.danach ? '<details><summary>Auflösung</summary><p>' + Lab.esc(f.danach) + "</p></details>" : "") + "</div>";
+    }).join("") + '<p class="small">Kleine Zahlen sind kein Befund, sie sind ein Anlass zum Gespräch.</p>' +
+      '<details class="card gold"><summary><strong>Was die Forschung fand</strong></summary><p>' + cfg.befund + "</p></details>" +
+      '<div class="card accent"><h3>Fragen für das Gespräch</h3><ol class="questions">' + cfg.fragen.map(function (q) { return "<li>" + Lab.esc(q) + "</li>"; }).join("") + "</ol></div>" +
+      (summe ? '<div class="actions no-print"><button class="btn secondary" id="btn-clear">Zahlen dieser Stunde löschen …</button><span id="sicher" hidden><button class="btn warm" id="btn-ja">Ja, löschen</button> <button class="btn secondary" id="btn-nein">Abbrechen</button></span></div>' : "");
+    if (fokus) { var b = $(fokus); if (b) b.focus(); }
+    if (summe) {
+      $("#btn-clear").addEventListener("click", function () { $("#sicher").hidden = false; $("#btn-nein").focus(); });
+      $("#btn-nein").addEventListener("click", function () { $("#sicher").hidden = true; });
+      $("#btn-ja").addEventListener("click", function () { Lab.save("zaehlen-" + active, {}); render(); });
     }
-    html += '<div class="actions no-print"><button class="btn secondary" id="btn-demo">Beispieldaten laden</button><button class="btn secondary" id="btn-undo">Letztes Ergebnis entfernen</button><button class="btn warm" id="btn-clear">Alle Ergebnisse löschen</button></div>';
-    $("#view").innerHTML = html;
-
-    $("#btn-demo").addEventListener("click", function () { cfg.beispiel().forEach(function (c) { add(c, true); }); render(); });
-    $("#btn-undo").addEventListener("click", function () { var a = list(active); a.pop(); Lab.save("kurs-" + active, a); render(); });
-    $("#btn-clear").addEventListener("click", function () { if (confirm("Alle Ergebnisse dieses Bausteins auf diesem Gerät löschen?")) { Lab.save("kurs-" + active, []); render(); } });
   }
+  $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-k]"); if (b) { active = b.getAttribute("data-k"); Lab.save("auswertung-aktiv", active); render('[data-k="' + active + '"]'); } });
+  $("#view").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-d]"); if (!b) return;
+    var st = stand(active), id = b.getAttribute("data-id"), d = b.getAttribute("data-d");
+    st[id] = Math.max(0, (st[id] || 0) + +d); Lab.save("zaehlen-" + active, st);
+    var auf = Lab.$$("#view details").map(function (x) { return x.open; }); render('[data-id="' + id + '"][data-d="' + d + '"]'); Lab.$$("#view details").forEach(function (x, i) { x.open = auf[i]; });
+  });
   render();
 })();
 </script>

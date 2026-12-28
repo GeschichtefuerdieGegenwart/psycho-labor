@@ -107,7 +107,7 @@
   <span class="kicker">Teil B · Das Gehirn ergänzt · allein</span>
   <h2>Jetzt arbeitet jede für sich</h2>
   <div class="card warm">
-    <p><strong>Nimm dein eigenes iPad.</strong> Schau nicht zur Nachbarin – sonst funktionieren die Versuche nicht. Drei kurze Selbstversuche, dann zeigst du deinen QR-Code.</p>
+    <p><strong>Nimm dein eigenes iPad.</strong> Schau nicht zur Nachbarin – sonst funktionieren die Versuche nicht. Drei kurze Selbstversuche, dann wird vorne gezählt.</p>
     <ol><li>Ein Blitzbild (10 Sekunden)</li><li>Zwei kurze Texte lesen (2 Minuten)</li><li>Wer gewinnt: Nähe oder Ähnlichkeit? (2 Minuten)</li></ol>
   </div>
   <div class="actions"><button class="btn big" id="btn-b-start">Starten</button></div>
@@ -153,8 +153,8 @@
 <section class="step" id="s-kurs">
   <span class="kicker">Teil B · Kursvergleich</span>
   <h2>Dein Ergebnis für den Kurs</h2>
-  <p>Zeig diesen QR-Code deiner Lehrkraft. Dein Ergebnis erscheint <strong>ohne Namen</strong> im Kursdiagramm.</p>
-  <div class="card"><div class="qr-box"><div id="qr"></div><div style="flex:1;min-width:220px"><p class="small">Im Code stehen nur deine Antwort beim Blitzbild, deine Lesezeiten und dein Kipppunkt.</p><p class="small">Falls das Scannen nicht klappt:</p><div class="code" id="code"></div></div></div></div>
+  <p>Vorne wird gezählt. Zeig bei jeder Frage deine Stimmkarte. Das Zeichen ● oder ■ sagt, welche Fassung du gesehen hast. Was dahintersteckt, klären wir gleich.</p>
+  <div id="karten"></div>
   <p class="small">Noch nicht weiterklicken – die Auflösung besprechen wir gemeinsam.</p>
   <div class="actions"><button class="btn big" data-next>Auflösung</button></div>
 </section>
@@ -167,7 +167,7 @@
     <h3>1 · Das Blitzbild</h3>
     <div class="side"><svg class="fig" viewBox="0 0 400 300" id="aufl-a"></svg><svg class="fig" viewBox="0 0 400 300" id="aufl-b"></svg></div>
     <p style="margin-top:14px" id="aufl-text"></p>
-    <p>Das Zeichen in der Mitte ist <strong>in beiden Fällen genau dasselbe</strong>. Ob wir „B“ oder „13“ sehen, entscheidet die Umgebung: Zwischen Buchstaben erwarten wir einen Buchstaben, zwischen Zahlen eine Zahl. Das zeigten schon <strong>Bruner und Minturn (1955)</strong>.</p>
+    <p><strong>● war die Fassung zwischen Buchstaben, ■ die zwischen Zahlen.</strong> Das Zeichen in der Mitte ist <strong>in beiden Fällen genau dasselbe</strong>. Ob wir „B“ oder „13“ sehen, entscheidet die Umgebung: Zwischen Buchstaben erwarten wir einen Buchstaben, zwischen Zahlen eine Zahl. Das zeigten schon <strong>Bruner und Minturn (1955)</strong>.</p>
   </div>
   <div class="card">
     <h3>2 · Lesen mit vertauschten Buchstaben</h3>
@@ -235,7 +235,7 @@
 </main>
 
 <script src="assets/lab.js"></script>
-<script src="assets/qrcode.js"></script>
+<script src="assets/stimmkarte.js"></script>
 <script src="assets/figuren-ds03.js"></script>
 <script>
 (function () {
@@ -250,7 +250,7 @@
   var steps = Lab.Steps({ onShow: function (id) {
     if (id === "s-ordnen") renderCard();
     if (id === "s-quiz") { renderQuiz(); renderRules(); }
-    if (id === "s-kurs") renderQR();
+    if (id === "s-kurs") renderKarten();
     if (id === "s-ergaenzen") renderAufloesung();
     if (id === "s-mitnehmen") $("#note").value = Lab.load("ds03-note", "");
     if (id !== "s-ordnen") stopAnim();
@@ -434,11 +434,13 @@
   $("#btn-kipp").onclick = function () { st.kipp = Math.round(+$("#wett").value / 38 * 100) / 100; save(); steps.goto("s-kurs"); };
   $("#btn-nokipp").onclick = function () { st.kipp = 0; save(); steps.goto("s-kurs"); };
 
-  /* Code: ds03.id.gruppe.antwort.kipp.normal.vertauscht  (Zeiten in Zehntelsekunden, kipp x100; 0 = kippt nicht) */
-  function payload() {
-    return ["ds03", st.id || Lab.uid(), st.group === "buchstaben" ? "L" : "Z", st.answer || "x", Math.round((st.kipp || 0) * 100), Math.round((st.tn || 0) * 10), Math.round((st.ts || 0) * 10)].join(".");
+  function renderKarten() {
+    var z = st.group === "buchstaben" ? "●" : "■", d = st.tn && st.ts ? st.ts / st.tn : 0;
+    Lab.stimmkarten($("#karten"), [
+      { frage: "Blitzbild: Was stand in der Mitte?", antwort: st.answer ? z + " " + { b: "B", d: "13", x: "anderes" }[st.answer] : "" },
+      { frage: "Welchen Text hast du schneller gelesen?", antwort: !d ? "" : Math.abs(d - 1) < 0.05 ? "gleich schnell" : d > 1 ? "Text ohne Fehler" : "Text mit Fehlern" }
+    ]);
   }
-  function renderQR() { var p = payload(); $("#qr").innerHTML = Lab.qrSVG(Lab.resultURL(p), 230); $("#code").textContent = p; }
 
   function renderAufloesung() {
     $("#aufl-a").innerHTML = F.kontext("buchstaben"); $("#aufl-b").innerHTML = F.kontext("zahlen");
